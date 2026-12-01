@@ -1,0 +1,6 @@
+marimo
+matplotlib
+numpy
+scipy
+scikit-learn
+wandb
