@@ -1,0 +1,46 @@
+# Độ phức tạp của CDC
+
+Dùng ký hiệu trong [phương pháp](methodology.md). Các biểu thức dưới đây đếm phép toán Euclid $O(d)$, trừ phần riêng cho hình học mặt cầu.
+
+## Phân tích tác giả và mô hình triển khai
+
+[Bài gốc, trang 10][cdc], (5) tách $T_{\rm CDC}=T_1+T_2+T_3$. Phương trình (6) dùng quét lặp để chọn $k$ láng giềng, cho $O(kn^2)$ trong 2D. Công thức gộp $nk$ cho DCM, trong khi nếu cần sắp góc riêng thì triển khai so sánh cần $O(nk\log k)$. Phương trình (7) cho $T_2=O(mb+m^2)=O(mn)$ trong 2D, còn (8) cho $T_3=O(mb+b)$. Bài mô tả xấp xỉ $O(n^2)$ và nhắc đến $O(n\log n)$ khi dùng chỉ mục. Với $\rho$ tác giả gợi ý, $m$ có thể tỷ lệ lớn với $n$, nên tăng tốc KNN không loại bỏ vòng lặp $\binom m2$.
+
+| Giai đoạn | Thời gian triển khai trực tiếp | Bộ nhớ phụ và lựa chọn |
+|---|---|---|
+| KNN | $O(n^2d+n^2\log n)$ nếu sắp toàn bộ từng hàng. Heap kích thước $k$ cho $O(n^2(d+\log k))$ | $O(nk+n)$ nếu xử lý từng hàng. Ma trận đầy đủ tốn $O(n^2)$ |
+| DCM 2D | $O(nk\log k)$ cho sắp hướng | $O(k+n)$ khi xử lý từng điểm, cộng bảng KNN nếu giữ |
+| DCM $d\ge3$ | $O(nkd+\sum_i (h_i+f_i d^3))$ khi chuẩn hóa và xử lý từng mặt bằng đại số tuyến tính dày | Khi xử lý lần lượt từng điểm $i$, lưu hướng tốn $O(kd)$, danh sách $f_i$ mặt với $d$ chỉ số mỗi mặt tốn $O(f_i d)$, và ma trận cho một mặt tốn $O(d^2)$. Cộng vùng làm việc của Qhull |
+| Chọn biên | $O(n)$ với ngưỡng, $O(n\log n)$ với sắp thứ hạng | $O(n)$ cho chỉ số hoặc mặt nạ |
+| Bán kính | $O(mbd)$ khi quét, có thể dùng cây chứa $B$ | $O(m)$ cho bán kính. Kết hợp một lượt quét cho bán kính và gán biên cần thêm $O(b)$ bộ nhớ |
+| Kiểm tra cạnh | $O(m^2d)$ khi xét mọi cặp | $O(m+e)$ nếu lưu danh sách cạnh. Có thể hợp nhất ngay khi tìm thấy cạnh |
+| Thành phần | DFS/BFS $O(m+e)$, hoặc Union-Find $O(m+e\alpha(m))$ theo tổng chi phí khấu hao | DFS/BFS cần đồ thị đã lưu. Union-Find tốn $O(m)$ và bỏ lưu cạnh nếu chỉ cần nhãn |
+| Gán biên | $O(bmd+b)$, hoặc $O(b)$ sau bước quét kết hợp đã lưu láng giềng nội bộ | $O(n)$ cho nhãn |
+| TIN tùy chọn | $O(n\log n)$ cho Delaunay 2D chuẩn. Kiểm tra sáu quan hệ mỗi tam giác có tổng kỳ vọng $O(n)$ nếu tra hash KNN | $O(n+nk)$. Nếu tra bằng duyệt tuyến tính danh sách KNN, thêm $O(nk)$ thời gian |
+
+Cộng bộ nhớ đầu vào $O(nd)$ và không gian của tiền xử lý khi đo toàn pipeline. Với cây k-d cân bằng, số chiều thấp và truy vấn có thể tỉa nhánh hiệu quả, dùng mô hình $O(n\log n+n k)$ cho build và KNN theo hành vi thuận lợi. Một truy vấn suy biến vẫn có thể duyệt tuyến tính. Tăng tốc tìm biên gần nhất và gán biên cũng không tự động tăng tốc bước nối.
+
+Trong 2D, nếu giữ bảng KNN, tính khoảng cách theo từng lượt và lưu danh sách cạnh, bộ nhớ phụ là $O(nk+n+e)$. Nếu chỉ trả nhãn và hợp nhất từng cạnh ngay khi phát hiện, bỏ hạng $e$. Nếu lưu toàn bộ ma trận khoảng cách, cộng $O(n^2)$. Với nhánh nhiều chiều xử lý tuần tự, gọi $M_i$ là bộ nhớ làm việc nội bộ của Qhull tại điểm $i$. Một cận trên cho bộ nhớ phụ là $O(nk+n+e+\max_i(kd+f_i d+d^2+M_i))$ khi vẫn giữ bảng KNN và có xuất danh sách cạnh. Khoản cực đại áp dụng khi giải phóng dữ liệu hull của mỗi điểm trước khi xử lý điểm tiếp theo.
+
+Đồ thị có thể có $\Theta(m^2)$ cạnh. Chẳng hạn đặt $m$ điểm trong gần nhau và mọi điểm biên đủ xa để tổng bán kính vượt mọi khoảng cách nội bộ. Nếu xuất toàn bộ cạnh thì riêng đầu ra đã bậc hai. Có thể tìm ứng viên bằng chỉ mục: mỗi cạnh phải nằm trong truy vấn bán kính $r_i+\max_j r_j$ quanh $x_i$, rồi lọc theo (4). Cải thiện chỉ xảy ra khi truy vấn trả ít ứng viên và cây tỉa tốt. Một bán kính cực đại lớn có thể làm chiến lược này trở lại bậc hai. Union-Find giảm bộ nhớ ngay cả khi thời gian xét cặp không giảm.
+
+Trong $d$ chiều cố định ở vị trí tổng quát, số facet của hull của $k$ điểm có thể tăng đến bậc $k^{\lfloor d/2\rfloor}$, xem [Quickhull][quickhull] và phân tích theo kích thước đầu ra. Chi phí Qhull phụ thuộc số chiều, cấu hình và độ suy biến. Mô hình giữ $h_i$ riêng để tránh gán một cận chạy phổ quát từ số facet.
+
+## So sánh baseline
+
+| Phương pháp | Thời gian | Bộ nhớ phụ | Giả định | Nút thắt |
+|---|---|---|---|---|
+| [CDC][cdc] | Xem bảng trên. Thường bậc hai khi xét toàn bộ cặp nội bộ | 2D: $O(nk+n+e)$ khi giữ bảng KNN, quét khoảng cách theo lượt và lưu cạnh. Nhiều chiều cộng bộ nhớ hull theo mô hình trên | Bộ nhớ phụ, chưa tính dữ liệu đầu vào và tiền xử lý | KNN, đồ thị, hull khi tăng chiều |
+| [Lloyd K-means][lloyd] | $O(tnLd)$ cho $L$ tâm, $t$ vòng trong một lần khởi tạo | $O(n+Ld)$ khi quét tâm, $O(nL)$ nếu lưu khoảng cách | Lloyd chuẩn, số cụm cấp trước | Gán mẫu về tâm gần nhất |
+| [DBSCAN][dbscan] | Trung bình $O(n\log n)$ trong mô hình truy vấn không gian thuận lợi của bài gốc. Quét trực tiếp $O(n^2d)$ | $O(n)$ cho nhãn/hàng mở rộng khi truy vấn theo lượt, cộng chỉ mục. Lưu tất cả lân cận có thể tốn $O(n^2)$ | Dữ liệu có thể lập chỉ mục, số láng giềng nhỏ cho mô hình thuận lợi | Truy vấn bán kính và mở rộng |
+| [CDP][cdp] | $O(n^2d+n\log n)$ với tính mật độ và điểm gần nhất có mật độ cao hơn bằng cặp, bỏ chi phí chọn tâm tương tác | $O(n^2)$ nếu lưu khoảng cách. Có thể quét lại cặp để giảm bộ nhớ | Công thức mật độ và khoảng cách bản cơ bản | Các lượt duyệt cặp và chọn đỉnh mật độ |
+| [LGC][lgc] | Tách chi phí KNN, tính CE/CO và kết nối giảm dần. Chưa xác nhận cận tổng từ phần toàn văn | Cần ít nhất cấu trúc láng giềng nếu lưu trước. Chưa xác nhận bộ nhớ các cấu trúc nối | Dùng LGC của Wang và cộng sự | Tra cứu láng giềng, các phép tính lực địa phương và nối |
+
+Các ước lượng trên đếm thao tác của các phiên bản được nêu. Hình 1 so chất lượng phân cụm. Khi đối chiếu thời gian, dùng cùng môi trường và ghi riêng tiền xử lý.
+
+[cdc]: ../paper/s41467-022-33136-9.pdf
+[lloyd]: https://web.stanford.edu/class/ee398a/handouts/papers/Lloyd%20-%20Least%20Squares%20Q%20in%20PCM.pdf
+[dbscan]: https://file.biolab.si/papers/1996-DBSCAN-KDD.pdf
+[quickhull]: https://cise.ufl.edu/~ungor/courses/fall06/papers/QuickHull.pdf
+[cdp]: https://doi.org/10.1126/science.1242072
+[lgc]: https://pubmed.ncbi.nlm.nih.gov/28475072/

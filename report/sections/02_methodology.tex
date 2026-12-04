@@ -1,0 +1,89 @@
+% Biên dịch từ report/ bằng XeLaTeX với font có tiếng Việt.
+% Cần amsmath, amssymb, url và graphicx để dựng công thức, nguồn và hình vector.
+% Các khóa trích dẫn tương ứng với report/references.bib.
+\section{Phương pháp CDC}\label{sec:cdc-method}
+Cho $X=(x_1,\ldots,x_n)$ với $x_i\in \mathbb{R}^d$ là tọa độ làm việc sau tiền xử lý nếu có. CDC \cite{peng2022cdc} phân hoạch $n$ mẫu bằng khoảng cách Euclid $\delta$ mà không cần cấp trước số cụm. Ký hiệu $I$ và $B$ chỉ tập điểm nội bộ và tập điểm biên. Hình~\ref{fig:cdc-pipeline} trình bày các bước tìm biên, kết nối và gán nhãn.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/cdc_pipeline.pdf}
+\caption{Pipeline CDC do nhóm vẽ. Các hộp nét đứt là bước tùy chọn.}
+\label{fig:cdc-pipeline}
+\end{figure}
+
+\subsection{Độ đo trung tâm theo hướng}
+Gọi $N_i$ là tập $k$ láng giềng gần nhất của $x_i$, bỏ chính mẫu $i$. Trong 2D, sắp góc của các vectơ $x_j-x_i$, $j\in N_i$, thành $\theta_{i,1}\le\cdots\le\theta_{i,k}$. Gọi $a_{i,t}$ là hiệu hai góc kế tiếp, gồm hiệu vòng $a_{i,k}=2\pi+\theta_{i,1}-\theta_{i,k}$. Do tổng khoảng góc là $2\pi$, phương sai thô $W_i$ và độ đo chuẩn hóa $D_i$ là
+\begin{align}
+W_i &= \frac{1}{k}\sum_{t=1}^k(a_{i,t}-2\pi/k)^2,\\
+D_i &= \frac{k}{4(k-1)\pi^2}\sum_{t=1}^k(a_{i,t}-2\pi/k)^2.
+\label{eq:cdc-dcm}
+\end{align}
+Cận dưới bằng 0 khi các khoảng bằng nhau. Cận trên của $W_i$ là $4\pi^2(k-1)/k^2$, đạt khi một khoảng bằng $2\pi$ và các khoảng còn lại bằng 0. Mẫu ở biên thường có khoảng trống lớn theo hướng và nhận $D_i$ cao. Hình~\ref{fig:cdc-dcm} minh họa hai cấu hình tự xây dựng.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/dcm_geometry.pdf}
+\caption{Bốn láng giềng theo hướng đều và bốn láng giềng dồn trong một cung $45^\circ$.}
+\label{fig:cdc-dcm}
+\end{figure}
+
+Dùng ngưỡng $\tau$ để chia $I=\{i:D_i\le\tau\}$ và $B=\{i:D_i>\tau\}$ theo thuật toán 1 của phụ lục \cite{peng2022supp}. Khi dùng tỷ lệ nội bộ mục tiêu $\rho$, có thể chọn theo thứ hạng và ghi quy tắc xử lý hòa. Dữ liệu thưa thường có vùng KNN rộng hơn, vì $k$ cố định. Nếu vùng này vươn sang cụm khác, phép đo hướng vẫn chịu tác động từ cách lấy mẫu.
+
+\subsection{Đồ thị nội bộ và nhãn cuối}
+Với $i\in I$, đặt bán kính bằng khoảng cách tới mẫu biên gần nhất. Xét cạnh giữa hai mẫu nội bộ phân biệt theo
+\begin{align}
+r_i &= \min_{q\in B} \delta(x_i,x_q), \label{eq:cdc-radius}\\
+\{i,j\}\in E_G &\iff \delta(x_i,x_j)\le r_i+r_j.
+\label{eq:cdc-edge}
+\end{align}
+Ở đây $E_G$ là tập cạnh vô hướng. Hình~\ref{fig:cdc-radius} minh họa trường hợp bằng nhau. Nhóm lấy các thành phần liên thông của $G=(I,E_G)$ và gán mỗi $q\in B$ vào cụm của điểm nội bộ gần nhất. Cách này giới hạn tầm nối theo biên quan sát và giữ đường đi của các cụm phi lồi. Nếu bỏ sót biên ở vùng hẹp, một cạnh xuyên cụm vẫn có thể hợp nhất hai thành phần.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/reachable_distance.pdf}
+\caption{Hai bán kính tới mẫu biên và trường hợp hai đĩa kín tiếp xúc.}
+\label{fig:cdc-radius}
+\end{figure}
+
+\subsection{Nhiều chiều, tham số và chi phí}
+Với $d\ge3$, chuẩn hóa các hiệu tọa độ lên mặt cầu đơn vị. Qhull \cite{barber1996quickhull} tạo các facet simplex. Với mặt $h$ tại điểm $i$, gọi $A_{i,h}$ là ma trận $d-1$ vectơ cạnh cùng gốc và $f_i$ là số mặt. Độ đo phẳng $v_{i,h}$ và điểm số là
+\begin{align}
+v_{i,h}&=\frac{\sqrt{\det(A_{i,h}A_{i,h}^{\top})}}{(d-1)!},\\
+D_i&=\frac{f_i\sum_{h=1}^{f_i}(v_{i,h}-\bar v_i)^2}
+{(f_i-1)S_d^2}.
+\label{eq:cdc-hull}
+\end{align}
+Trong đó $\bar v_i$ là trung bình các $v_{i,h}$ và $S_d=2\pi^{d/2}/\Gamma(d/2)$ là diện tích mặt cầu đơn vị. Công thức~\eqref{eq:cdc-hull} viết gọn phép bù đều ở (21) của \cite{peng2022cdc}, vì hiệu chỉnh bỏ đi khi trừ trung bình. Mẫu số factorial theo vế phải (19) và phương sai theo (23). Phép đo dùng mặt phẳng để xấp xỉ đại lượng trên mặt cầu. PCA hoặc UMAP \cite{mcinnes2018umap} có thể dùng trước CDC để làm việc ở chiều thấp hơn.
+
+Tác giả đề xuất khoảng $k$ theo kích thước mẫu và ngưỡng 2D dựa trên mạng Delaunay. Sau khi lọc tam giác xuyên cụm theo quan hệ KNN, ước lượng số điểm biên là $\widehat b=2V-F-2C$, với $V$ đỉnh, $F$ tam giác giữ lại và $C$ miền liên thông không lỗ trong mô hình lý tưởng. Chọn ngưỡng từ đuôi trên của thứ hạng DCM.
+
+Trong bản CDC 2D của nhóm, các hàng đồng vị trí được gộp trước khi tìm KNN. Tỷ lệ nội bộ áp dụng trên tập vị trí phân biệt, rồi nhãn được ánh xạ về các hàng gốc.
+
+Bảng~\ref{tab:cdc-complexity} so sánh chi phí của các cách triển khai nêu dưới đây. Dùng $n$ cho số điểm mỗi thuật toán xử lý, $d$ cho số chiều, $m=|I|$ và $e=|E_G|$ cho số đỉnh và cạnh nội bộ của CDC. Bộ nhớ phụ được tính riêng với dữ liệu đầu vào và tiền xử lý.
+
+\begin{table}[t]
+\caption{Chi phí CDC 2D và hai phương pháp đối chứng}
+\label{tab:cdc-complexity}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l p{0.33\columnwidth} p{0.40\columnwidth}@{}}
+\hline
+Phương pháp & Thời gian & Bộ nhớ phụ \\
+\hline
+CDC 2D~\cite{peng2022cdc}
+  & \raggedright $O(n^2\log n)$ khi sắp toàn bộ khoảng cách từng hàng
+  & \raggedright $O(nk+n+e)$ khi lưu cạnh, $O(nk+n)$ khi hợp nhất ngay \tabularnewline
+K-means~\cite{lloyd1982pcm}
+  & \raggedright $O(tnLd)$ cho một lần khởi tạo
+  & \raggedright $O(n+Ld)$ khi duyệt từng tâm \tabularnewline
+DBSCAN~\cite{ester1996dbscan}
+  & \raggedright $O(n\log n)$ trung bình với chỉ mục thuận lợi, $O(n^2d)$ khi quét trực tiếp
+  & \raggedright $O(n)$ cộng bộ nhớ chỉ mục nếu truy vấn theo lượt \tabularnewline
+\hline
+\end{tabular}
+\end{table}
+
+Với CDC, nhóm suy ra cận trong bảng từ cách sắp toàn bộ khoảng cách để chọn $k$ láng giềng cho từng điểm. Sắp góc sau KNN tốn $O(nk\log k)$. Quét bán kính và gán biên tốn $O(m(n-m))$, còn kiểm tra mọi cặp nội bộ tốn $O(m^2)$. Bộ nhớ giả định giữ bảng KNN và quét khoảng cách theo từng lượt. Hợp nhất các tập rời ngay khi gặp cạnh giúp bỏ hạng $e$ khi chỉ cần nhãn. Chỉ mục k-d có thể giảm thời gian tìm KNN trong điều kiện thuận lợi, còn phép duyệt mọi cặp nội bộ vẫn giữ chi phí bậc hai theo $m$.
+
+K-means dùng $L$ tâm được cấp trước và thực hiện $t$ vòng lặp Lloyd. Cận bộ nhớ của nhóm giả định gán nhãn mà không lưu ma trận khoảng cách tới mọi tâm. Với DBSCAN, cận trung bình dựa trên mô hình truy vấn không gian của bài gốc khi chỉ mục làm việc hiệu quả và vùng truy vấn thường trả ít láng giềng. Quét trực tiếp từng vùng dẫn đến cận bậc hai trong bảng.

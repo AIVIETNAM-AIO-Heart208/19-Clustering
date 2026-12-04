@@ -1,0 +1,7 @@
+% Ghép mục con này vào chương Phân tích phê bình của nhóm.
+\subsection{Đánh giá cơ chế biên và mở rộng nhiều chiều}
+Phương sai khoảng góc giúp phát hiện vùng trống theo hướng, còn tách biên trước khi nối ngăn điểm biên trực tiếp làm cầu giữa các thành phần. Nhờ dùng đường đi trong đồ thị, CDC có thể giữ cụm phi lồi. Kết quả trên DS2 và DS3 trong Hình~1 của \cite{peng2022cdc} minh họa các ưu điểm này trong bối cảnh mật độ và hình dạng cụm khác nhau.
+
+Giới hạn chính là lỗi chia điểm có thể tăng bán kính hoặc xóa đường đi cần thiết. Khi lớp biên thưa, một cạnh lọt qua đủ để gộp hai thành phần. Ngưỡng toàn cục cũng có thể thiếu ổn định khi phân bố DCM của điểm trong và điểm biên chồng nhau. Với dữ liệu nhiều chiều, số mặt hull có thể tăng nhanh. Khi tâm nằm ngoài hull của các hướng láng giềng, phép chiếu xuyên tâm không tạo được phân hoạch đầy đủ của mặt cầu. Nếu dùng embedding để giảm chiều, cần xem xét mức độ bảo toàn lân cận trước khi diễn giải độ chính xác phân cụm.
+
+Nhóm đề xuất thử ngưỡng địa phương với cùng tỷ lệ biên tổng thể và đối chiếu trên bộ dữ liệu biến thiên độ dốc mật độ. Một hướng khác là dùng chỉ mục để lọc ứng viên cạnh, sau đó kiểm đúng điều kiện~\eqref{eq:cdc-edge}. Có thể so nhãn và chi phí với phép quét vét cạn để kiểm chứng tính đúng trước khi đánh giá tăng tốc.
