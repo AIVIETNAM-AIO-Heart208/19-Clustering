@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="495" viewBox="0 0 360 495" role="img" aria-labelledby="title">
+<title id="title">Pipeline CDC</title>
+<rect width="360" height="495" fill="white"/>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#354e65"/></marker></defs>
+<rect x="102" y="5" width="156" height="26" rx="5" fill="#eaf4fa" stroke="#506b82" />
+<text x="180" y="23" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#142f47">Raw observations</text>
+<path d="M180 31L180 44" fill="none" stroke="#354e65" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="23" y="45" width="314" height="42" rx="5" fill="#fff5df" stroke="#506b82" stroke-dasharray="4 2"/>
+<text x="180" y="63" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#142f47">Optional feature prep / PCA / UMAP</text>
+<text x="180" y="79" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#142f47">Optional noise filtering → X</text>
+<path d="M180 87L180 101" fill="none" stroke="#354e65" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="22" y="102" width="192" height="30" rx="5" fill="#eaf4fa" stroke="#506b82" />
+<text x="118" y="122" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#142f47">Euclidean kNN → Nᵢ</text>
+<rect x="225" y="102" width="112" height="30" rx="5" fill="#fff5df" stroke="#506b82" stroke-dasharray="4 2"/>
+<text x="281" y="122" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#142f47">Optional k rule</text>
+<path d="M225 117L214 117" fill="none" stroke="#354e65" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M118 132L118 143" fill="none" stroke="#354e65" stroke-width="1.6" />
+<path d="M118 143L270 143" fill="none" stroke="#354e65" stroke-width="1.6" />
+<path d="M90 143L118 143" fill="none" stroke="#354e65" stroke-width="1.6" />
+<path d="M90 143L90 155" fill="none" stroke="#354e65" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M270 143L270 155" fill="none" stroke="#354e65" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="12" y="155" width="156" height="43" rx="5" fill="#eaf4fa" stroke="#506b82" />
+<text x="90" y="173.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#142f47">2D directions</text>
+<text x="90" y="189.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#142f47">Circular gaps → Dᵢ</text>
+<rect x="185" y="155" width="163" height="43" rx="5" fill="#eaf4fa" stroke="#506b82" />
+<text x="266.5" y="173.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#142f47">Unit sphere directions</text>
+<text x="266.5" y="189.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#142f47">Hull facets → Dᵢ</text>
+<path d="M90 198L90 207" fill="none" stroke="#354e65" stroke-width="1.6" />
+<path d="M270 198L270 207" fill="none" stroke="#354e65" stroke-width="1.6" />
+<path d="M90 207L270 207" fill="none" stroke="#354e65" stroke-width="1.6" />
+<path d="M118 207L118 221" fill="none" stroke="#354e65" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="22" y="221" width="192" height="31" rx="5" fill="#eaf4fa" stroke="#506b82" />
+<text x="118" y="241.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#142f47">Split by Dᵢ → I, B</text>
+<rect x="225" y="221" width="112" height="31" rx="5" fill="#fff5df" stroke="#506b82" stroke-dasharray="4 2"/>
+<text x="281" y="241.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#142f47">Optional TIN</text>
+<path d="M225 236L214 236" fill="none" stroke="#354e65" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M118 252L118 271" fill="none" stroke="#354e65" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="22" y="272" width="316" height="29" rx="5" fill="#eaf4fa" stroke="#506b82" />
+<text x="180" y="291.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#142f47">Nearest boundary distance → rᵢ</text>
+<path d="M180 301L180 318" fill="none" stroke="#354e65" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="22" y="319" width="316" height="29" rx="5" fill="#eaf4fa" stroke="#506b82" />
+<text x="180" y="338.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#142f47">Connect interior pairs → G</text>
+<path d="M180 348L180 365" fill="none" stroke="#354e65" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="22" y="366" width="316" height="28" rx="5" fill="#eaf4fa" stroke="#506b82" />
+<text x="180" y="385" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#142f47">Find connected components</text>
+<path d="M180 394L180 411" fill="none" stroke="#354e65" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="22" y="412" width="316" height="28" rx="5" fill="#eaf4fa" stroke="#506b82" />
+<text x="180" y="431" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#142f47">Assign boundary to nearest interior</text>
+<path d="M180 440L180 455" fill="none" stroke="#354e65" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="102" y="456" width="156" height="28" rx="5" fill="#eaf4fa" stroke="#506b82" />
+<text x="180" y="475" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#142f47">Final labels y</text>
+</svg>

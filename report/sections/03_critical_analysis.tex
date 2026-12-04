@@ -4,4 +4,10 @@ Phương sai khoảng góc giúp phát hiện vùng trống theo hướng, còn 
 
 Giới hạn chính là lỗi chia điểm có thể tăng bán kính hoặc xóa đường đi cần thiết. Khi lớp biên thưa, một cạnh lọt qua đủ để gộp hai thành phần. Ngưỡng toàn cục cũng có thể thiếu ổn định khi phân bố DCM của điểm trong và điểm biên chồng nhau. Với dữ liệu nhiều chiều, số mặt hull có thể tăng nhanh. Khi tâm nằm ngoài hull của các hướng láng giềng, phép chiếu xuyên tâm không tạo được phân hoạch đầy đủ của mặt cầu. Nếu dùng embedding để giảm chiều, cần xem xét mức độ bảo toàn lân cận trước khi diễn giải độ chính xác phân cụm.
 
+Ngay cả khi một mẫu biên nằm trên đoạn nối hai điểm trong, cạnh vẫn tồn tại nếu hai bán kính lần lượt đúng bằng khoảng cách đến mẫu biên đó. Khi ấy tổng bán kính bằng khoảng cách hai điểm và thỏa~\eqref{eq:cdc-edge}. Ví dụ này xét riêng quy tắc kết nối với vai trò trong và biên đã cho.
+
+Cách duyệt cũng có thể ảnh hưởng kết quả đối chứng. MATLAB tổng hợp \cite{peng2022toolkit} chỉ mở rộng điểm nội bộ chưa có nhãn. Cách này có thể bỏ qua cạnh nối hai nhóm đã có nhãn. Bản cài của nhóm lấy thành phần liên thông trên toàn bộ cạnh thỏa~\eqref{eq:cdc-edge}.
+
+Trong 3D, nhóm xét hai tứ diện có chung ba hướng trục đơn vị, với hướng thứ tư lần lượt là vectơ chuẩn hóa của $(-1,-1,-1)$ và $(-1,-1,-12)$. Gốc nằm trong cả hai bao lồi. Theo (19)--(23) của bài báo, DCM tính từ diện tích phẳng lần lượt là $0{,}000518$ và $0{,}000200$. Khi dùng góc khối chính xác của tam giác \cite{vanoosterom1983solid}, các giá trị lần lượt là $0{,}027778$ và $0{,}074526$. Thứ tự đảo chiều. Kết quả này áp dụng cho công thức công bố. Nhánh MATLAB nhiều chiều \cite{peng2022toolkit} dùng tọa độ đỉnh trong định thức và lấy phương sai mẫu.
+
 Nhóm đề xuất thử ngưỡng địa phương với cùng tỷ lệ biên tổng thể và đối chiếu trên bộ dữ liệu biến thiên độ dốc mật độ. Một hướng khác là dùng chỉ mục để lọc ứng viên cạnh, sau đó kiểm đúng điều kiện~\eqref{eq:cdc-edge}. Có thể so nhãn và chi phí với phép quét vét cạn để kiểm chứng tính đúng trước khi đánh giá tăng tốc.

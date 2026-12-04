@@ -8,3 +8,12 @@ wandb/
 data/*
 !data/README.md
 /.local/
+/report/**/*.aux
+/report/**/*.log
+/report/**/*.bbl
+/report/**/*.blg
+/report/**/*.out
+/report/**/*.toc
+/report/**/*.fls
+/report/**/*.fdb_latexmk
+/report/**/*.synctex.gz

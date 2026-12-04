@@ -1,6 +1,6 @@
-# Phân tích phê bình kỹ thuật của TV1
+# Phân tích phê bình phương pháp CDC
 
-Phạm vi là nhận xét về thuật toán. Phần tổng hợp kết quả thực nghiệm và phê bình chung vẫn cần TV2. Tất cả số liệu nhắc đến là số tác giả báo cáo trong [bài gốc](../paper/s41467-022-33136-9.pdf).
+Phạm vi là nhận xét về thuật toán. Phần tổng hợp phê bình thực nghiệm cần đóng góp của TV2. Các hình và kết quả thực nghiệm được dẫn từ bài gốc. Ví dụ hình học và phản ví dụ nhiều chiều do nhóm kiểm chứng. [Bài gốc](../paper/s41467-022-33136-9.pdf) · [Phân tích lý thuyết](theoretical_analysis.md)
 
 | Nhận định | Cơ chế | Bằng chứng | Phạm vi |
 |---|---|---|---|

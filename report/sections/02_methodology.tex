@@ -46,23 +46,23 @@ r_i &= \min_{q\in B} \delta(x_i,x_q), \label{eq:cdc-radius}\\
 \end{figure}
 
 \subsection{Nhiều chiều, tham số và chi phí}
-Với $d\ge3$, chuẩn hóa các hiệu tọa độ lên mặt cầu đơn vị. Qhull \cite{barber1996quickhull} tạo các facet simplex. Với mặt $h$ tại điểm $i$, gọi $A_{i,h}$ là ma trận $d-1$ vectơ cạnh cùng gốc và $f_i$ là số mặt. Độ đo phẳng $v_{i,h}$ và điểm số là
+Với $d\ge3$, chuẩn hóa các hiệu tọa độ lên mặt cầu đơn vị. Qhull \cite{barber1996quickhull} dựng bao lồi (convex hull) của các hướng đơn vị. Mỗi mặt sau khi tam giác hóa là một simplex chiều $d-1$. Với mặt $h$ tại điểm $i$, gọi $A_{i,h}$ là ma trận $d-1$ vectơ cạnh cùng gốc và $f_i$ là số mặt. Độ đo phẳng $v_{i,h}$ và điểm số là
 \begin{align}
 v_{i,h}&=\frac{\sqrt{\det(A_{i,h}A_{i,h}^{\top})}}{(d-1)!},\\
 D_i&=\frac{f_i\sum_{h=1}^{f_i}(v_{i,h}-\bar v_i)^2}
 {(f_i-1)S_d^2}.
 \label{eq:cdc-hull}
 \end{align}
-Trong đó $\bar v_i$ là trung bình các $v_{i,h}$ và $S_d=2\pi^{d/2}/\Gamma(d/2)$ là diện tích mặt cầu đơn vị. Công thức~\eqref{eq:cdc-hull} viết gọn phép bù đều ở (21) của \cite{peng2022cdc}, vì hiệu chỉnh bỏ đi khi trừ trung bình. Mẫu số factorial theo vế phải (19) và phương sai theo (23). Phép đo dùng mặt phẳng để xấp xỉ đại lượng trên mặt cầu. PCA hoặc UMAP \cite{mcinnes2018umap} có thể dùng trước CDC để làm việc ở chiều thấp hơn.
+Trong đó $\bar v_i$ là trung bình các $v_{i,h}$ và $S_d=2\pi^{d/2}/\Gamma(d/2)$ là diện tích mặt cầu đơn vị. Công thức~\eqref{eq:cdc-hull} viết gọn phép bù đều ở (21) của \cite{peng2022cdc}, vì hiệu chỉnh triệt tiêu khi trừ trung bình. Phương trình (19) in cả $\Gamma(d-1)=(d-2)!$ và $(d-1)!$. Độ đo simplex chiều $d-1$ dùng mẫu số $(d-1)!=\Gamma(d)$. Phân tích thành phần chính (PCA) và UMAP \cite{mcinnes2018umap}, phương pháp dựa trên lân cận, có thể giảm số chiều đầu vào.
 
 Tác giả đề xuất khoảng $k$ theo kích thước mẫu và ngưỡng 2D dựa trên mạng Delaunay. Sau khi lọc tam giác xuyên cụm theo quan hệ KNN, ước lượng số điểm biên là $\widehat b=2V-F-2C$, với $V$ đỉnh, $F$ tam giác giữ lại và $C$ miền liên thông không lỗ trong mô hình lý tưởng. Chọn ngưỡng từ đuôi trên của thứ hạng DCM.
 
-Trong bản CDC 2D của nhóm, các hàng đồng vị trí được gộp trước khi tìm KNN. Tỷ lệ nội bộ áp dụng trên tập vị trí phân biệt, rồi nhãn được ánh xạ về các hàng gốc.
+Trong bản CDC 2D của nhóm, $N$ hàng gốc được gộp thành $n$ vị trí phân biệt rồi ánh xạ nhãn ngược. Bản cài chọn đúng $m=\lfloor n\rho\rfloor$ vị trí có DCM thấp nhất và dùng tọa độ để phá hòa. Mã MATLAB tổng hợp công khai \cite{peng2022toolkit} gộp các vị trí trùng và dùng ngưỡng ở hạng tăng dần $\lceil n\rho\rceil$ với điều kiện nội bộ $D_i<\tau$. Note~2 của \cite{peng2022supp} dùng $D_i\le\tau$ với ngưỡng đã cho.
 
 Bảng~\ref{tab:cdc-complexity} so sánh chi phí của các cách triển khai nêu dưới đây. Dùng $n$ cho số điểm mỗi thuật toán xử lý, $d$ cho số chiều, $m=|I|$ và $e=|E_G|$ cho số đỉnh và cạnh nội bộ của CDC. Bộ nhớ phụ được tính riêng với dữ liệu đầu vào và tiền xử lý.
 
 \begin{table}[t]
-\caption{Chi phí CDC 2D và hai phương pháp đối chứng}
+\caption{Chi phí CDC 2D và các phương pháp đối chứng}
 \label{tab:cdc-complexity}
 \centering
 \footnotesize
@@ -80,6 +80,12 @@ K-means~\cite{lloyd1982pcm}
 DBSCAN~\cite{ester1996dbscan}
   & \raggedright $O(n\log n)$ trung bình với chỉ mục thuận lợi, $O(n^2d)$ khi quét trực tiếp
   & \raggedright $O(n)$ cộng bộ nhớ chỉ mục nếu truy vấn theo lượt \tabularnewline
+CDP~\cite{rodriguez2014density}
+  & \raggedright $O(n^2d+n\log n)$ khi quét cặp
+  & \raggedright $O(n^2)$ nếu lưu ma trận khoảng cách \tabularnewline
+LGC~\cite{wang2018lgc}
+  & \raggedright $O(nkd)$ cho một lượt tính lực sau KNN
+  & \raggedright $O(nk+nd)$ cho bảng KNN và lực \tabularnewline
 \hline
 \end{tabular}
 \end{table}
@@ -87,3 +93,5 @@ DBSCAN~\cite{ester1996dbscan}
 Với CDC, nhóm suy ra cận trong bảng từ cách sắp toàn bộ khoảng cách để chọn $k$ láng giềng cho từng điểm. Sắp góc sau KNN tốn $O(nk\log k)$. Quét bán kính và gán biên tốn $O(m(n-m))$, còn kiểm tra mọi cặp nội bộ tốn $O(m^2)$. Bộ nhớ giả định giữ bảng KNN và quét khoảng cách theo từng lượt. Hợp nhất các tập rời ngay khi gặp cạnh giúp bỏ hạng $e$ khi chỉ cần nhãn. Chỉ mục k-d có thể giảm thời gian tìm KNN trong điều kiện thuận lợi, còn phép duyệt mọi cặp nội bộ vẫn giữ chi phí bậc hai theo $m$.
 
 K-means dùng $L$ tâm được cấp trước và thực hiện $t$ vòng lặp Lloyd. Cận bộ nhớ của nhóm giả định gán nhãn mà không lưu ma trận khoảng cách tới mọi tâm. Với DBSCAN, cận trung bình dựa trên mô hình truy vấn không gian của bài gốc khi chỉ mục làm việc hiệu quả và vùng truy vấn thường trả ít láng giềng. Quét trực tiếp từng vùng dẫn đến cận bậc hai trong bảng.
+
+CDP quét cặp để tính mật độ và tìm điểm gần nhất có mật độ cao hơn, rồi xử lý theo thứ tự mật độ. Cận chưa tính bước chọn tâm tương tác. Với LGC, nhóm ước lượng chi phí lưu $k$ láng giềng mỗi điểm và cộng $k$ đóng góp $d$ chiều thành một vectơ lực. Chi phí tìm láng giềng phụ thuộc chỉ mục. Phần nối và gán cụm chưa có đủ căn cứ để xác định cận tổng.

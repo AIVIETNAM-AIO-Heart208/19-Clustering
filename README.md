@@ -11,6 +11,26 @@
 
 Xem [checklist và lịch bàn giao](PROJECT_CHECKLIST.md).
 
+## Tài liệu nghiên cứu
+
+| Tài liệu | Nội dung |
+|---|---|
+| [Phương pháp](docs/methodology.md) | Ký hiệu, công thức và giả mã CDC |
+| [Phân tích lý thuyết](docs/theoretical_analysis.md) | Cực trị, bất biến, mở rộng nhiều chiều và chọn tham số |
+| [Độ phức tạp](docs/complexity_analysis.md) | Thời gian, bộ nhớ và giả định của các phương pháp đối chứng |
+| [Phân tích phê bình](docs/critical_analysis.md) | Bằng chứng, hạn chế kỹ thuật và hướng mở |
+| [Đặc tả triển khai](docs/implementation_spec.md) | Hợp đồng đầu vào, quy tắc tái hiện và ca kiểm thử |
+
+Chạy kiểm chứng toán học từ thư mục gốc bằng lệnh sau.
+
+    python scripts/verify_mathematics.py
+
+Thêm tùy chọn --ds1 PATH nếu đã có bản DS1 gốc và muốn kiểm tra số dòng trùng.
+
+Mã nguồn hình nằm trong [thư mục SVG](report/figures/source/). Để xuất lại ba PDF vector, chạy lệnh sau với đường dẫn Chrome, Chromium hoặc Edge trên máy.
+
+    python scripts/generate_figures.py --browser "C:/Program Files/Google/Chrome/Application/chrome.exe"
+
 ## Cài đặt và mở notebook
 
 Từ thư mục gốc repo, chạy các lệnh sau trong PowerShell.

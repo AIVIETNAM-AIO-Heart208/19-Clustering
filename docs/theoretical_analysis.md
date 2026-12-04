@@ -10,10 +10,12 @@
 | Quay | Góc đổi đồng loạt, chỉ thứ tự vòng có thể dịch | Cùng KNN tại các khoảng cách hòa |
 | Co giãn đồng nhất dương | Hướng giữ nguyên. Khoảng cách và bán kính đổi cùng hệ số | Có thể giữ cả phân hoạch nếu giữ cách chia, phá hòa và bỏ tiền xử lý phụ thuộc thang |
 | Co giãn khác nhau theo trục | Có thể đổi góc và KNN | Tia $45^\circ$ thành $\arctan(1/2)$ nếu nhân đôi trục ngang |
-| Hoán vị dòng | DCM của từng điểm giữ nguyên nếu giữ KNN tương ứng | Chỉ số dòng dùng để phá hòa có thể làm đổi kết quả |
+| Hoán vị dòng | KNN, mặt nạ, đồ thị và nhãn giữ nguyên sau khi ánh xạ về thứ tự gốc | Bản 2D gộp vị trí và phá hòa theo tọa độ. Khóa dựa vào chỉ số hàng hiện tại có thể đổi kết quả |
 | Thay KNN | DCM nói chung thay đổi | Có thể giữ nguyên nếu chỉ thay khoảng cách dọc cùng tập tia, giữ bội số |
 
-Bất biến của DCM là tính chất của đại lượng địa phương. Bất biến nhãn CDC còn phụ thuộc quy trình ngưỡng, tiền lọc, gán biên và phá hòa. So sánh phân hoạch đến phép đổi tên nhãn.
+Bất biến của DCM là tính chất của đại lượng địa phương. Khi phép biến đổi giữ KNN và mặt nạ, tịnh tiến, quay và co giãn đều dương giữ điều kiện cạnh trong số học chính xác. Để giữ phân hoạch cuối, còn phải giữ lựa chọn điểm nội bộ gần nhất khi gán biên. Khi quay $180^\circ$, điểm biên ở $(0,0)$ hòa khoảng cách tới hai điểm trong $(-1,0)$ và $(1,0)$ thuộc hai cụm khác nhau. Khóa tọa độ trước và sau phép quay chọn hai điểm nguồn khác nhau. Ngay cả khi phân hoạch giữ nguyên, thứ tự đánh số thành phần theo tọa độ có thể đổi. So sánh phân hoạch đến phép đổi tên nhãn. Trong float64, phép biến đổi còn có thể làm thay đổi kết quả tại điểm hòa hoặc sát ngưỡng.
+
+**Mẫu đồng vị trí.** Giữ hai bản ghi ở $(1,0)$ làm hai phiếu hướng cho tâm $(0,0)$ với $k=2$ sẽ cho $D_i=1$. Gộp tọa độ để láng giềng thứ hai nằm ở $(0,2)$ cho $D_i=1/4$. Một láng giềng trùng hẳn với tâm tạo vectơ 0 và không có góc xác định. Giữ các dòng, bỏ vectơ 0 nhưng vẫn đếm bội số của các vị trí khác sẽ giữ trọng số do lấy mẫu lặp. Cách gộp cho chính xác một phiếu trên mỗi vị trí và áp dụng ratio trên số vị trí. Thay đổi KNN hoặc điểm cắt có thể đổi mặt nạ, bán kính, cạnh và nhãn cuối. Sau khi mở rộng nhãn về hàng gốc, bội số vẫn ảnh hưởng đến bảng đếm của ACC/NMI và các cặp dùng trong ARI. So sánh các kết quả trên cùng 999 hàng. Tách tác động của gộp tọa độ khỏi tác động của ngưỡng bằng cách kiểm tra từng thay đổi riêng. [Đặc tả CDC](implementation_spec.md)
 
 ## Phạm vi của cơ chế biên
 
@@ -58,9 +60,9 @@ $$\Omega(a,b,c)=2\operatorname{atan2}\bigl(|a\cdot(b\times c)|,\;1+a\cdot b+b\cd
 | $(-1,-1,-1)$ | 0,0005182744 | 0,0277777778 |
 | $(-1,-1,-12)$ | 0,0001998812 | 0,0745257386 |
 
-Hai cột đảo thứ tự dù hai tứ diện đều chứa gốc và có cùng số mặt. Đây là kiểm tra mệnh đề bảo toàn hạng, chưa đo tác động lên nhãn phân cụm.
+Hai cột đảo thứ tự dù hai tứ diện đều chứa gốc và có cùng số mặt. Kết quả kiểm tra mệnh đề bảo toàn hạng với (19)–(23) của bài báo, dùng mẫu số giai thừa ở vế phải (19). Nhánh nhiều chiều trong MATLAB tổng hợp dùng tọa độ đỉnh mặt trong định thức Gram và lấy phương sai mẫu các giá trị thu được. Với cùng hai tứ diện, biểu thức MATLAB cho khoảng $0{,}044658$ và $0{,}278353$, theo đúng thứ tự của điểm số góc khối trong ví dụ này. Tác động lên nhãn phân cụm cần được đánh giá riêng. [Mã MATLAB đối chứng][matlab]
 
-Khi $d$ tăng, số mặt có thể tăng nhanh và KNN khó phân biệt nếu khoảng cách tập trung. Kiểm tra vectơ bằng 0, hướng lặp, hạng của ma trận và hull sát suy biến. SVD hoặc QR tránh bình phương số điều kiện như khi lập Gram tường minh. PCA tuyến tính có thể bỏ chiều phân biệt, còn [UMAP][umap] có thể dồn các vùng, thay đổi khoảng cách và góc. ORL dùng đặc trưng Gabor theo Results trang 7, Hình 5d. TV2 cần bàn giao số chiều CDC thực nhận cùng cấu hình tiền xử lý trước khi chọn nhánh tính DCM.
+Khi $d$ tăng, số mặt có thể tăng nhanh và KNN khó phân biệt nếu khoảng cách tập trung. Kiểm tra vectơ bằng 0, hướng lặp, hạng của ma trận và hull sát suy biến. SVD hoặc QR tránh bình phương số điều kiện như khi lập Gram tường minh. PCA tuyến tính có thể bỏ chiều phân biệt, còn UMAP có thể dồn các vùng, thay đổi khoảng cách và góc. Script ORL công khai dùng CDC 2D sau PCA và UMAP. TV2 cần xác minh thiết lập dùng để đối chiếu Hình 5d. [UMAP][umap] · [Cấu hình ORL](implementation_spec.md#gắn-với-bốn-thực-nghiệm-đã-chốt)
 
 ## Ước lượng thích nghi
 
@@ -93,3 +95,4 @@ Note 7 và Bảng S6 mô tả quét phân tầng lưới 10×10, đổi từng t
 [quickhull]: https://cise.ufl.edu/~ungor/courses/fall06/papers/QuickHull.pdf
 [umap]: https://joss.theoj.org/papers/10.21105/joss.00861
 [solid-angle]: https://pubmed.ncbi.nlm.nih.gov/6832789/
+[matlab]: https://github.com/ZPGuiGroupWhu/ClusteringDirectionCentrality/blob/8569c6ad6b60a74bc471701030301e3619c1a3b3/Toolkit/Synthetic%20Data%20Analysis/CDC.m#L55

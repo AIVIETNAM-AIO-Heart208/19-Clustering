@@ -12,14 +12,14 @@ Mục tiêu phân cụm tổng quát là gom các mẫu có cấu trúc chung. H
 
 | Ký hiệu | Định nghĩa | Miền | Vai trò |
 |---|---|---|---|
-| $X,n,D,d$ | Dữ liệu làm việc, số mẫu, số chiều thô và số chiều làm việc | $X\in\mathbb R^{n\times d}$, $D,d,n$ nguyên dương | Biểu diễn và chi phí |
+| $X,N,n,D,d$ | Dữ liệu làm việc, số hàng trước khi gộp, số điểm làm việc, số chiều thô và số chiều làm việc | $X\in\mathbb R^{n\times d}$, $n\le N$, $D,d$ nguyên dương | Biểu diễn và chi phí |
 | $\delta,k,N_i$ | Khoảng cách, số láng giềng, tập chỉ số láng giềng của $i$ | $\delta\ge0$, $2\le k<n$, $N_i\subseteq[n]\setminus\{i\}$ | Lân cận địa phương |
 | $z_{ij},u_{ij}$ | Hiệu tọa độ $x_j-x_i$ và hướng đơn vị | $\mathbb R^d,\mathbb S^{d-1}$ | Biểu diễn hướng |
 | $\theta_{i,t},a_{i,t}$ | Góc đã sắp và khoảng góc tuần hoàn | $[0,2\pi),[0,2\pi]$ | DCM 2D |
 | $W_i,D_i$ | Phương sai thô và DCM chuẩn hóa | $W_i\ge0$, $D_i\in[0,1]$ trong 2D | Xếp hạng mức lệch hướng |
 | $\tau,\rho$ | Ngưỡng DCM và tỷ lệ nội bộ mục tiêu | $\tau$ hữu hạn, $0<\rho<1$ | Phân chia nội bộ/biên |
 | $I,B,m,b$ | Tập chỉ số nội bộ, tập biên, kích thước tương ứng | $I,B\subseteq[n]$, $m+b=n$ | Hai tập đầu vào cho kết nối |
-| $r_i,G,E_G,e$ | Bán kính, đồ thị nội bộ, tập cạnh, số cạnh | $i\in I$, $r_i\ge0$, $e=|E_G|$ | Thành phần liên thông |
+| $r_i,G,E_G,e$ | Bán kính, đồ thị nội bộ, tập cạnh, số cạnh | $i\in I$, $r_i\ge0$, $e=\lvert E_G\rvert$ | Thành phần liên thông |
 | $C_\ell,L,y$ | Thành phần nội bộ thứ $\ell$, số thành phần, nhãn cuối | $1\le\ell\le L\le m$, $y\in[L]^n$ | Phân hoạch |
 | $V,E_T,F,C,H$ | Số đỉnh, cạnh, mặt tam giác, thành phần và lỗ của TIN | Các số nguyên không âm | Ước lượng ngưỡng trong 2D |
 | $\widehat b,\sigma$ | Số điểm biên ước lượng và chỉ báo láng giềng có hướng | $\widehat b$ nguyên, $\sigma\in\{0,1\}$ | Xếp hạng DCM để chọn ngưỡng |
@@ -55,6 +55,8 @@ UMAP/PCA thay đổi không gian làm việc, có thể làm thay đổi thứ t
 
 Với bản 2D của nhóm, gộp các hàng đồng vị trí và lưu ánh xạ về hàng gốc trước khi tìm KNN. Trong các công thức bên dưới, $n$ đếm vị trí phân biệt sau khi gộp. Nhãn của mỗi vị trí được trả về cho tất cả hàng gốc tương ứng. [Đặc tả triển khai](implementation_spec.md)
 
+Phương trình (1)–(2) và giả mã Note 2 mô tả hướng từ điểm tâm đến $k$ láng giềng. Chúng để ngỏ cách xử lý mẫu trùng, vectơ 0 và phá hòa khoảng cách. Công thức DCM chấp nhận khoảng góc 0 khi hai hướng hợp lệ trùng nhau. Mã MATLAB tổng hợp loại hàng đồng vị trí trước KNN, dùng thứ tự xuất hiện đầu tiên và mở rộng nhãn về tất cả hàng. Bản cài nhóm sắp vị trí theo tọa độ để xác định thứ tự khi hòa. [Note 2][supp] · [Mã MATLAB đối chứng][matlab]
+
 Sắp các chỉ số $j\ne i$ theo $\delta(x_i,x_j)$ và lấy $k$ chỉ số đầu. KNN giữ số quan sát để đo hướng, trong khi lân cận bán kính cố định giữ thang khoảng cách. Vùng lấy mẫu của KNN vì vậy tự rộng ra trong cụm thưa. Nó cũng dễ chạm sang cụm khác, nhất là khi $k$ lớn hoặc vùng đặc trưng méo. $k$ quá nhỏ làm khoảng góc biến động theo vài quan sát. Đơn vị đặc trưng, số chiều và chuẩn hóa ảnh hưởng trực tiếp đến láng giềng, DCM và đồ thị sau đó.
 
 Tính $z_{ij}=x_j-x_i$, lấy $\theta=\operatorname{atan2}(z_{ij,2},z_{ij,1})\bmod 2\pi$ rồi sắp tăng. Với $t<k$, $a_{i,t}=\theta_{i,t+1}-\theta_{i,t}$. Khoảng góc cuối là $a_{i,k}=2\pi+\theta_{i,1}-\theta_{i,k}$. Tổng bằng $2\pi$, trung bình $2\pi/k$. DCM trong (1) và (2) của bài là
@@ -74,7 +76,7 @@ Hướng tỏa đều cho $D_i$ thấp. Điểm gần biên thường có một 
 
 Theo Methods trang 10, DCM thấp thường ứng với điểm trong. $\rho$ là tỷ lệ **điểm trong** mục tiêu. Khi giảm $\rho$, nhóm dự kiến chọn thêm điểm biên, thu nhỏ nhiều bán kính và thường làm khó việc nối các cụm gần nhau. Dùng $\rho$ dễ diễn giải hơn ngưỡng tuyệt đối vì nó dựa trên phân bố xếp hạng của từng bộ dữ liệu. Tác giả gợi ý 70–99% và báo cáo $\rho$ ít nhạy hơn ngưỡng DCM trực tiếp trong khảo sát ở trang 8.
 
-Theo thuật toán 1 ở [Note 2 của phụ lục][supp], chế độ ngưỡng dùng $I=\{i:D_i\le\tau\}$ và $B=[n]\setminus I$, tức giá trị bằng ngưỡng vào nội bộ. Chế độ tỷ lệ chọn $m=\lfloor n\rho\rfloor$ DCM nhỏ nhất với quy tắc hòa đã ghi, tương ứng $b=n-m$ DCM lớn nhất. Nếu có DCM bằng nhau tại vị trí cắt, một ngưỡng số duy nhất có thể không tái tạo chính xác số lượng đã chọn. Xem [phân tích cách chọn ngưỡng theo thứ hạng](theoretical_analysis.md#ngưỡng-từ-tin) trước khi cố định chế độ tái hiện. Trường hợp rỗng ở một phía, tọa độ trùng và $k$ ngoài miền cần quy ước trong [bàn giao](implementation_spec.md). Gán nhầm biên thật vào $I$ có thể vừa bỏ một vật cản bán kính vừa tạo thêm đỉnh bắc cầu. Gán nhầm điểm trong sang $B$ có thể làm mất đường đi và sinh nhãn vỡ cụm.
+Thuật toán 1 của Note 2 nhận $\tau$ và dùng $I=\{i:D_i\le\tau\}$, $B=[n]\setminus I$. Chế độ tỷ lệ của nhóm chọn đúng $m=\lfloor n\rho\rfloor$ DCM thấp nhất, dùng tọa độ làm khóa phụ. Một ngưỡng số duy nhất có thể tạo số nội bộ khác khi có DCM hòa tại điểm cắt. MATLAB tổng hợp sử dụng hạng $\lceil n\rho\rceil$ theo thứ tự tăng với điều kiện nội bộ $D_i<\tau$. Gán nhầm biên thật vào $I$ có thể vừa bỏ một vật cản bán kính vừa tạo thêm đỉnh bắc cầu. Gán nhầm điểm trong sang $B$ có thể làm mất đường đi và sinh nhãn vỡ cụm. [Note 2][supp] · [Đối chiếu các cách chia](implementation_spec.md#đối-chiếu-tỷ-lệ-và-ngưỡng)
 
 ### Bán kính và thành phần liên thông
 
@@ -113,7 +115,10 @@ Với $q\in B$, lấy $j^\star\in\arg\min_{j\in I}\delta(x_q,x_j)$ và đặt $y
       nếu đã gộp, ánh xạ nhãn và chi tiết theo từng hàng gốc
       trả vector nhãn cùng thông tin chẩn đoán nếu được yêu cầu
 
-Giả mã được đối chiếu với Supplementary Note 2. Cách duyệt mọi cạnh thực hiện trực tiếp (4) và tránh bỏ cạnh giữa hai điểm đã gán nhãn. Chẳng hạn, với thứ tự duyệt tâm $0,2,6,4$ trên một trục và bán kính đều bằng 1, nếu chỉ mở rộng đỉnh chưa có nhãn thì 0 gán 2, còn 6 gán 4. Cạnh $2$–$4$ thỏa (4) nhưng bị bỏ qua theo cách đọc dòng 17–26 của giả mã phụ lục. Đây là kiểm tra logic của giả mã, chưa đối chiếu với mã tác giả. Tự chọn ngưỡng, giảm chiều và xử lý nhiễu là các lựa chọn riêng trong quy trình. Đặc tả chế độ hòa, lỗi và thứ tự mẫu ở [bàn giao](implementation_spec.md).
+Giả mã của nhóm lấy các thành phần liên thông của đồ thị chứa mọi cạnh thỏa (4). Thuật toán 1 trong Note 2 và bản MATLAB tổng hợp chỉ mở rộng điểm nội bộ chưa có nhãn. Ví dụ, cho các điểm nội bộ $0,2,4,6$ trên một trục với bán kính lần lượt $1{,}3$, $1{,}1$, $1{,}0$, $1{,}2$. Đồ thị theo (4) có đường đi $0$–$2$–$4$–$6$. MATLAB duyệt theo bán kính giảm dần, nên 0 gán nhãn cho 2 và 6 gán nhãn cho 4. Cả 2 và 4 đã có nhãn khi đến lượt, nên vòng lặp bỏ qua cạnh nối hai nhóm. Với mặt nạ và bán kính đã cho, đồ thị có một thành phần còn vòng lặp gán hai nhãn. Bán kính phân biệt giúp cố định thứ tự duyệt trong ví dụ. [Note 2][supp] · [Mã MATLAB đối chứng][matlab]
+
+Phép so sánh này kiểm tra riêng bước nối. Xem quy ước đối chiếu mặt nạ, bán kính và phân hoạch khi tái hiện DS1–DS3. [Đặc tả triển khai](implementation_spec.md#đối-chiếu-bước-nối)
 
 [cdc]: ../paper/s41467-022-33136-9.pdf
 [supp]: https://media.springernature.com/full/springer-static/esm/art%3A10.1038%2Fs41467-022-33136-9/MediaObjects/41467_2022_33136_MOESM1_ESM.pdf
+[matlab]: https://github.com/ZPGuiGroupWhu/ClusteringDirectionCentrality/blob/8569c6ad6b60a74bc471701030301e3619c1a3b3/Toolkit/Synthetic%20Data%20Analysis/CDC.m

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="153" viewBox="0 0 360 153" role="img" aria-labelledby="title">
+<title id="title">Two reachable distances</title>
+<rect width="360" height="153" fill="white"/>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#354e65"/></marker></defs>
+<circle cx="89" cy="73" r="38" fill="#eaf4fa" stroke="#506b82"/>
+<circle cx="183" cy="73" r="56" fill="#eaf4fa" stroke="#506b82"/>
+<path d="M89 73L183 73" fill="none" stroke="#354e65" stroke-width="1.6" stroke-dasharray="3 3"/>
+<path d="M89 73L89 35" fill="none" stroke="#354e65" stroke-width="1.6" />
+<path d="M183 73L183 17" fill="none" stroke="#354e65" stroke-width="1.6" />
+<circle cx="89" cy="35" r="4" fill="#bd6d18" stroke="none"/>
+<circle cx="183" cy="17" r="4" fill="#bd6d18" stroke="none"/>
+<circle cx="89" cy="73" r="4" fill="#142f47" stroke="none"/>
+<circle cx="183" cy="73" r="4" fill="#142f47" stroke="none"/>
+<text x="105" y="52" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" fill="#142f47">rᵢ</text>
+<text x="201" y="43" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" fill="#142f47">rⱼ</text>
+<text x="75" y="93" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" fill="#142f47">xᵢ</text>
+<text x="168" y="93" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" fill="#142f47">xⱼ</text>
+<circle cx="265" cy="37" r="4" fill="#bd6d18" stroke="none"/>
+<text x="307" y="42" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#142f47">Boundary</text>
+<circle cx="265" cy="64" r="4" fill="#142f47" stroke="none"/>
+<text x="307" y="69" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#142f47">Interior</text>
+<text x="180" y="146" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#142f47">At contact: δ(xᵢ, xⱼ) = rᵢ + rⱼ</text>
+</svg>
