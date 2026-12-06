@@ -1,0 +1,7 @@
+statistic,value
+purity_gabor,0.8860
+purity_pca,0.8965
+purity_umap_mean,0.9309
+purity_umap_min,0.9240
+purity_umap_max,0.9385
+jaccard_umap_vs_seed0_mean,0.6620

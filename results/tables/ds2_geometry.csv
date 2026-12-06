@@ -1,0 +1,11 @@
+statistic,value
+gap_between_pair_clusters,0.6926
+median_nn_pair_clusters,0.4825
+median_nn_sparse_cluster,2.0632
+n_sparse_cluster,20.0000
+median_nn_cluster_1,0.4717
+median_nn_cluster_2,0.5315
+median_nn_cluster_3,0.4016
+median_nn_cluster_4,2.0632
+median_nn_cluster_5,0.4765
+median_nn_cluster_6,0.4885

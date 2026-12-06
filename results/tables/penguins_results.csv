@@ -1,0 +1,2 @@
+method,ACC,NMI,ARI,n_clusters,acc_overlap,acc_outside
+K-means,0.9269005847953217,0.7389184563673289,0.8259333321013534,3,0.5,1.0

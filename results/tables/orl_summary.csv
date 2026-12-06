@@ -1,0 +1,7 @@
+method,metric,mean,std,max
+K-means (Gabor),ACC,0.7203,0.0333,0.7900
+K-means (Gabor),NMI,0.8590,0.0184,0.8902
+K-means (Gabor),ARI,0.6068,0.0446,0.6887
+K-means (UMAP 2D),ACC,0.8575,0.0111,0.8775
+K-means (UMAP 2D),NMI,0.9436,0.0048,0.9522
+K-means (UMAP 2D),ARI,0.8124,0.0141,0.8429

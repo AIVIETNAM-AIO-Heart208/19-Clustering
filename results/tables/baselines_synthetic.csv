@@ -1,0 +1,7 @@
+dataset,method,params,ACC,NMI,ARI,n_clusters,n_classes,noise_fraction
+DS1,K-means,"{""n_clusters"": 10, ""random_state"": 0}",0.994,0.9874,0.9867,10,10,0.0
+DS1,DBSCAN,"{""eps"": 0.15606641220460685, ""min_samples"": 7}",0.9429,0.9366,0.9372,10,10,0.0561
+DS2,K-means,"{""n_clusters"": 6, ""random_state"": 0}",0.8235,0.8884,0.7826,6,6,0.0
+DS2,DBSCAN,"{""eps"": 0.8057713970287539, ""min_samples"": 4}",0.9586,0.9609,0.9949,5,6,0.0436
+DS3,K-means,"{""n_clusters"": 7, ""random_state"": 0}",0.9528,0.9296,0.9364,7,7,0.0
+DS3,DBSCAN,"{""eps"": 38.305468277282316, ""min_samples"": 3}",0.9648,0.9814,0.9916,11,7,0.0

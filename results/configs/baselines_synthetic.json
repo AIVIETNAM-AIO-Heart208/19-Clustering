@@ -1,0 +1,104 @@
+{
+  "seed": 0,
+  "datasets": {
+    "DS1": {
+      "n": 999,
+      "n_classes": 10,
+      "K-means": {
+        "n_clusters": 10,
+        "n_init": 10,
+        "random_state": 0
+      },
+      "DBSCAN": {
+        "eps": 0.15606641220460685,
+        "min_samples": 7,
+        "selection": "grid search, max ARI vs ground truth (oracle)",
+        "min_samples_grid": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          15,
+          20,
+          25,
+          30
+        ],
+        "eps_grid_size": 40
+      }
+    },
+    "DS2": {
+      "n": 459,
+      "n_classes": 6,
+      "K-means": {
+        "n_clusters": 6,
+        "n_init": 10,
+        "random_state": 0
+      },
+      "DBSCAN": {
+        "eps": 0.8057713970287539,
+        "min_samples": 4,
+        "selection": "grid search, max ARI vs ground truth (oracle)",
+        "min_samples_grid": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          15,
+          20,
+          25,
+          30
+        ],
+        "eps_grid_size": 40
+      }
+    },
+    "DS3": {
+      "n": 7247,
+      "n_classes": 7,
+      "K-means": {
+        "n_clusters": 7,
+        "n_init": 10,
+        "random_state": 0
+      },
+      "DBSCAN": {
+        "eps": 38.305468277282316,
+        "min_samples": 3,
+        "selection": "grid search, max ARI vs ground truth (oracle)",
+        "min_samples_grid": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          15,
+          20,
+          25,
+          30
+        ],
+        "eps_grid_size": 40
+      }
+    }
+  },
+  "env": {
+    "python": "3.13.14",
+    "os": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "umap-learn": "0.6.0",
+    "matplotlib": "3.11.2",
+    "marimo": "0.26.0",
+    "wandb": "0.31.2",
+    "git_commit": "2c9872f"
+  }
+}
