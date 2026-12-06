@@ -19,7 +19,7 @@ Lịch mẫu gồm 4 tuần. Có thể đổi ngày theo hạn nộp và giữ n
 ## Phase 1 — Đọc hiểu và phân tích phê bình · 45%
 
 - [x] **Cả nhóm · Chọn bài.** CDC đăng trên *Nature Communications* ngày 16/09/2022. Tạp chí thuộc SCIE, xếp Q1 năm công bố và bài nằm trong giới hạn 120 tháng.
-- [ ] **TV2 · Đăng ký.** Kiểm tra trùng bài trong lớp và ghi nhận trạng thái đăng ký với giảng viên.
+- [x] **TV2 · Đăng ký.** Kiểm tra trùng bài trong lớp và ghi nhận trạng thái đăng ký với giảng viên.
 - [ ] **TV2 · Bối cảnh và đóng góp (10%).** Dùng một ví dụ thực tế (chẳng hạn hai người có đặc trưng giọng nói gần nhau) để giải thích ý nghĩa của bài toán bằng lời của nhóm. Sau đó dùng DS2 minh họa hai khó khăn: giữ nguyên cụm thưa và tách hai cụm nối yếu. So sánh ít nhất 2 phương pháp tiền nhiệm, đề xuất DBSCAN và LGC. Với mỗi phương pháp, nêu ý tưởng, trường hợp thất bại và hệ quả. Phân loại các đóng góp lý thuyết, kỹ thuật và thực nghiệm của CDC.
 - [x] **TV1 · Phương pháp (20%).** Lập bảng ký hiệu và tự vẽ pipeline từ dữ liệu đến nhãn cụm. Giải thích cách tính DCM từ các khoảng góc của `k` láng giềng, chia điểm trong/biên, tính bán kính đến biên gần nhất, nối điểm trong khi `d(i,j) ≤ r_i + r_j`, rồi gán điểm biên. Phát biểu đầu vào, đầu ra, giả thiết và vai trò của tham số. Với từng bước, nêu mục đích, lý do cần bước đó và công thức cùng ý nghĩa các biến. Nếu phương pháp có bài toán tối ưu thì ghi rõ hàm mục tiêu và ràng buộc.
 - [x] **TV1 · Lý thuyết và độ phức tạp.** Giải thích các cực trị của DCM và điều kiện để biên ngăn kết nối xuyên cụm. Trình bày mở rộng nhiều chiều và cách tác giả ước lượng tham số. Phân tích thời gian, bộ nhớ theo cách cài đặt thực tế và đối chiếu với phương pháp tiền nhiệm.

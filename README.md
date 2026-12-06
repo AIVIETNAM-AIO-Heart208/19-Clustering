@@ -41,15 +41,43 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m marimo edit notebooks/01_synthetic.py
 ```
 
-Bốn notebook hiện là khung để hai thành viên triển khai. Khi hoàn thành, chạy **Run All** trong từng notebook. Xem [nguồn và cách bố trí dữ liệu](data/README.md).
+Mỗi notebook chạy được bằng **Run All**; dữ liệu tự tải về `data/` ở lần chạy đầu. Xem [nguồn dữ liệu, phép biến đổi và quy ước độ đo](data/README.md).
+
+Chạy lại các kết quả không nằm trong notebook:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/run_synthetic_baselines.py
+.\.venv\Scripts\python.exe scripts/ds2_dbscan_dilemma.py
+```
+
+Lệnh đầu chạy K-means và DBSCAN trên DS1–DS3 (kết quả trong `results/`). Lệnh sau vẽ Hình 1.1 của báo cáo.
+
+### Đối chiếu với mã gốc của tác giả
+
+```powershell
+.\.venv\Scripts\python.exe scripts/run_reference_cdc.py
+.\.venv\Scripts\python.exe scripts/run_reference_cdc.py --synthetic
+```
+
+Script tải hàm `cdc_cluster` trong `Toolkit/Python/cdc.py` của repo [ZPGuiGroupWhu/ClusteringDirectionCentrality](https://github.com/ZPGuiGroupWhu/ClusteringDirectionCentrality) (commit `8569c6a`, Peng và cộng sự, 2022) vào `data/reference/`, kiểm SHA-256, rồi gọi nguyên trạng trên đúng đầu vào của notebook 02 và 04 (lệnh thứ hai: DS1–DS3 với tham số Supplementary Table 7). Repo của tác giả không kèm giấy phép nên mã đó **không được chép** vào repo này; nó chỉ dùng để lấy cột "số từ mã gốc" trong bảng sai lệch. Bản CDC của nhóm là `src/cdc.py`, tự cài theo bài báo. Kết quả: `results/tables/*_reference_cdc*.csv`, `results/configs/reference_cdc.json`.
+
+## Bản Colab
+
+Giảng viên cho phép dùng Google Colab thay Molab khi tài khoản Molab còn chờ duyệt. Bản `.ipynb` trong `notebooks/colab/` được xuất từ notebook marimo và giữ output của lần chạy gần nhất. Trên Colab, chọn *Runtime → Run all*; ô đầu tiên tự tải repo và cài thư viện. Xuất lại sau khi sửa notebook:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/export_colab.py 02_orl_faces 04_new_dataset
+```
 
 ## Notebook và kết quả
 
-| Notebook | Người phụ trách | Molab | W&B |
+| Notebook | Người phụ trách | Colab | W&B |
 |---|---|---|---|
 | [01 — DS1–DS3](notebooks/01_synthetic.py) | TV1 | Chờ công bố | Chờ chạy |
-| [02 — ORL](notebooks/02_orl_faces.py) | TV2 | Chờ công bố | Chờ chạy |
+| [02 — ORL](notebooks/02_orl_faces.py) | TV2 | [Mở trên Colab](https://colab.research.google.com/github/AIVIETNAM-AIO-Heart208/19-Clustering/blob/main/notebooks/colab/02_orl_faces.ipynb) | Chờ đồng bộ |
 | [03 — Ablation bán kính](notebooks/03_radius_ablation.py) | TV1 | Chờ công bố | Chờ chạy |
-| [04 — Palmer Penguins](notebooks/04_new_dataset.py) | TV2 | Chờ công bố | Chờ chạy |
+| [04 — Palmer Penguins](notebooks/04_new_dataset.py) | TV2 | [Mở trên Colab](https://colab.research.google.com/github/AIVIETNAM-AIO-Heart208/19-Clustering/blob/main/notebooks/colab/04_new_dataset.ipynb) | Chờ đồng bộ |
+
+Bảng số liệu của từng notebook nằm trong `results/tables/` (ví dụ `orl_summary.csv`, `penguins_results.csv`).
 
 Thêm link project W&B công khai và đặt `Report.pdf` ở gốc repo khi hoàn thành.
