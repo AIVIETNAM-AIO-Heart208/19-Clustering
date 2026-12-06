@@ -1,0 +1,140 @@
+% Phần phê bình của TV2: bằng chứng thực nghiệm, ảnh hưởng của tiền xử lý và bảng tổng hợp.
+% Ghép cùng 03_critical_analysis.tex (TV1) vào chương Phân tích phê bình (\label{sec:critique}).
+% Cần trong preamble: booktabs, tabularx, cite. Nguồn số liệu nhóm tự chạy:
+%   results/tables/baselines_synthetic.csv (DS1–DS3), results/tables/orl_summary.csv và
+%   orl_knn_purity.csv (notebook 02), results/tables/penguins_scaling.csv (notebook 04).
+% Số liệu của tác giả lấy từ bài báo và phụ lục; số đọc từ hình ghi dấu ~.
+
+\subsection{Bằng chứng thực nghiệm}
+\label{sec:critique-evidence}
+
+\textbf{Dữ liệu tổng hợp.} Hình~1 của bài so CDC với bốn phương pháp trên DS1--DS3 chỉ bằng hình,
+không kèm độ đo và không công bố tham số của các phương pháp đối chứng. Nhóm tự chạy K-means và
+DBSCAN, chọn tham số DBSCAN theo ARI cao nhất so với nhãn thật. Kết quả cho thấy độ đo tổng hợp
+không phản ánh đúng khó khăn mà bài báo nhắm tới. Trên DS2, DBSCAN tốt nhất đạt ARI $0{,}995$
+trong khi cả 20 điểm của cụm thưa bị coi là nhiễu và chỉ tìm ra 5 trên 6 cụm. Cụm thưa chiếm
+$4{,}4\%$ số điểm nên mất trọn cụm vẫn gần như không bị trừ điểm. Vì vậy ưu thế của CDC trên DS2
+phải được kiểm bằng từng cụm hoặc bằng hình, như Hình~\ref{fig:ds2-dilemma}, chứ không chỉ bằng
+ACC, NMI hay ARI.
+
+\textbf{Dữ liệu thực.} Trên UCI và MNIST10k, bài báo chuẩn hóa đặc trưng rồi chạy CDC trong
+không gian UMAP 2--5 chiều \cite{mcinnes2018umap}. Bài báo không ghi các phương pháp đối chứng có chạy trên cùng embedding
+hay không, và bảng kết quả chỉ gắn hậu tố UMAP cho CDC (Supplementary Table~4 của
+\cite{peng2022supp}). Tham số CDC cho UCI được chọn ``để đạt ARI cao nhất'', gồm cả số láng
+giềng của UMAP (Supplementary Table~7). Bốn biến thể CDC-U2 đến CDC-U5 được xếp hạng cạnh
+một cấu hình của mỗi phương pháp đối chứng. Ngược lại, thực nghiệm scRNA-seq chạy cả các
+phương pháp đối chứng trên UMAP 2D và báo cáo cả giá trị tốt nhất lẫn trung bình
+(Supplementary Table~2). Đây là thiết kế so sánh công bằng hơn.
+
+\textbf{ORL.} Với ORL, bài báo chỉ ghi đặc trưng Gabor là đầu vào phân cụm. Bài không ghi số
+lần chạy, seed, tham số CDC, cũng không nói có dùng UMAP, và Supplementary Table~7 không có dòng
+ORL. Chỉ mã công khai của tác giả \cite{peng2022toolkit} cho thấy CDC chạy sau PCA 80 chiều và
+UMAP 2D; nhóm dùng cấu hình này nhưng không chắc đó đúng là cấu hình đã tạo Hình~5d. Hình~5d là
+biểu đồ violin (\emph{violin plot}, vẽ phân phối của nhiều lần chạy); số duy nhất trong văn bản là
+ARI tốt nhất $0{,}9202$. Phụ lục còn ghi UMAP cho kết quả khác nhau giữa Windows và macOS dù
+cùng tham số (Supplementary Table~7), nên không thể tái hiện chính xác từng số.
+
+Nhóm chạy K-means 20 seed trên hai đầu vào. Trên đặc trưng Gabor, trung bình ACC, NMI, ARI là
+$0{,}720$, $0{,}859$, $0{,}607$. So với tâm violin K-means của bài ($\sim\!0{,}65$,
+$\sim\!0{,}89$, $\sim\!0{,}62$), độ lệch tương đối là $10{,}8\%$, $3{,}5\%$ và $2{,}1\%$, đều
+nằm trong độ rộng violin của bài. Trên embedding UMAP theo mã gốc, K-means đạt ACC $0{,}858$ và
+ARI $0{,}812$, trong khi tâm violin của CDC là ACC $\sim\!0{,}89$ và ARI $\sim\!0{,}89$. Nếu Hình~5d
+dùng cấu hình như mã gốc thì giả thuyết của nhóm là phần lớn khoảng cách giữa CDC và K-means trong
+hình đến từ bước UMAP, không phải từ CDC. Nhóm đã chạy hàm CDC công khai của tác giả trên cùng 20
+embedding: ARI trung bình $0{,}742$, thấp hơn K-means trên cùng embedding ($0{,}812$) và thấp hơn
+nhiều so với Hình~5d (Mục~\ref{sec:exp-orl}). Vì embedding của nhóm khác bản MATLAB của tác giả,
+kết quả này chưa bác bỏ Hình~5d, nhưng cho thấy ưu thế của CDC trên ORL không bền khi đổi phép
+nhúng.
+
+\subsection{Ảnh hưởng của tiền xử lý}
+\label{sec:critique-preprocessing}
+
+CDC chỉ dùng hướng tới $k$ láng giềng gần nhất. Vì vậy mọi bước tiền xử lý làm đổi tập láng giềng
+đều làm đổi đầu vào của CDC. Nhóm đo hai đại lượng trước khi chạy CDC: \emph{độ thuần láng
+giềng}, tức tỉ lệ láng giềng cùng lớp, và \emph{độ trùng tập láng giềng} giữa hai cách xử lý, tính
+bằng chỉ số Jaccard (kích thước phần giao chia cho phần hợp của hai tập) trung bình trên các
+điểm.
+
+\begin{itemize}
+  \item \textbf{ORL, $k = 5$.} Độ thuần láng giềng tăng từ $0{,}886$ trên đặc trưng Gabor lên
+        $0{,}897$ sau PCA 80 chiều và $0{,}931$ trên UMAP 2D, trung bình 20 seed. Giữa seed 0
+        và các seed còn lại, tập láng giềng trên UMAP chỉ trùng $0{,}662$. Khoảng một phần ba
+        láng giềng thay đổi theo seed. Vì vậy nhóm dự đoán biến động của CDC giữa các lần chạy
+        chủ yếu đến từ UMAP; dự đoán này được kiểm khi có kết quả CDC.
+  \item \textbf{Palmer Penguins, $k = 13$.} DCM không đổi khi co giãn đều mọi trục, như đã
+        nêu ở Mục~\ref{sec:cdc-method}. Chuẩn hóa z-score (trừ trung bình rồi chia độ lệch chuẩn của từng
+        biến) lại co giãn mỗi trục một hệ số. Tập
+        láng giềng trước và sau chuẩn hóa chỉ trùng $0{,}525$. K-means trên cùng hai đầu vào
+        cho ARI $0{,}572$ và $0{,}826$. Bài báo ghi ``chuẩn hóa đặc trưng'' cho dữ liệu UCI
+        nhưng không nói cách chuẩn hóa. Đây là một biến chưa được kiểm soát trong so sánh.
+  \item \textbf{Điểm trùng tọa độ.} DS1 có 25 cặp điểm trùng, nên vectơ hướng tới láng giềng
+        trùng bằng $0$ và góc không xác định. Bài báo không nêu cách xử lý. Nhóm gộp các điểm
+        trùng thành một vị trí trước khi tính DCM (Mục~\ref{sec:cdc-method}).
+\end{itemize}
+
+\subsection{Tổng hợp}
+\label{sec:critique-summary}
+
+Bảng~\ref{tab:critique-summary} gộp nhận định của cả nhóm. Các ý về hình học của DCM và cơ chế
+biên được phân tích ở các mục trên của chương này. Các ý về bằng chứng và tiền xử lý dựa trên
+Mục~\ref{sec:critique-evidence} và Mục~\ref{sec:critique-preprocessing}.
+
+\begin{table*}[t]
+  \centering
+  \caption{Tổng hợp điểm mạnh, hạn chế, giả định và hướng mở của CDC.}
+  \label{tab:critique-summary}
+  \small
+  \begin{tabularx}{\textwidth}{@{}p{2.2cm}X X@{}}
+    \toprule
+    Loại & Nhận định & Dẫn chứng \\
+    \midrule
+    Điểm mạnh 1 & Đo hướng thay vì mật độ nên giữ được cụm thưa mà vẫn tách cụm nối yếu. &
+      Hình~1 của bài trên DS2. Hình~\ref{fig:ds2-dilemma}: không cấu hình nào trong 525 cấu
+      hình DBSCAN làm được cả hai. \\
+    Điểm mạnh 2 & Ít tham số; \emph{ratio} ổn định hơn ngưỡng DCM. &
+      Supplementary Table~6 và Note~7: cùng mức nhiễu tham số, ARI đổi ít hơn khi nhiễu
+      \emph{ratio} so với ngưỡng DCM. Tuy vậy Supplementary Table~7 dùng $k$ từ 8 đến 52 và
+      \emph{ratio} từ $0{,}60$ đến $0{,}95$ cho các bộ tổng hợp. \\
+    Điểm mạnh 3 & DCM bất biến khi tịnh tiến và co giãn đều, nên không cần chọn bán kính toàn
+      cục như DBSCAN. & Phương trình~\eqref{eq:cdc-dcm} chỉ dùng góc giữa các hướng. \\
+    Điểm mạnh 4 & Được kiểm trên phạm vi rộng: 47 bộ dữ liệu và 38 phương pháp. & Trên
+      scRNA-seq, các phương pháp đối chứng cũng chạy trên UMAP 2D và có cả số tốt nhất lẫn
+      trung bình (Supplementary Table~2). \\
+    \midrule
+    Hạn chế 1 & Bằng chứng trên dữ liệu thực trộn lẫn đóng góp của UMAP với đóng góp của CDC,
+      và tham số được chọn theo ARI cao nhất. & UCI: chỉ CDC gắn hậu tố UMAP, tham số chọn theo
+      ARI cao nhất (Supplementary Table~4, 7). ORL theo mã gốc: K-means trên UMAP tăng ARI từ
+      $0{,}607$ lên $0{,}812$, còn CDC gốc trên cùng embedding chỉ đạt $0{,}742$
+      (Mục~\ref{sec:critique-evidence}). \\
+    Hạn chế 2 & Lỗi nhận diện biên lan qua các bước sau; một ngưỡng toàn cục khó hợp với cả
+      cụm dày lẫn cụm thưa. & Discussion của bài; phân tích cơ chế biên ở đầu chương. \\
+    Hạn chế 3 & DCM nhiều chiều theo (19)--(23) của bài có thể xếp thứ tự ngược với góc khối
+      thật; khi tâm nằm ngoài bao lồi của các hướng, phép chia mặt cầu mất cơ sở hình học. &
+      Ví dụ 3D của nhóm ở đầu chương: DCM theo bài là $0{,}000518$ và $0{,}000200$, theo góc khối
+      chính xác là $0{,}027778$ và $0{,}074526$. Trường hợp tâm ngoài bao lồi mới là phân tích,
+      chưa có ví dụ số. \\
+    \midrule
+    Giả định 1 & Các đặc trưng cùng thang đo. Hợp lý khi mọi chiều cùng đơn vị (tọa độ, ảnh
+      nhúng); yếu khi các biến khác đơn vị, vì cách chuẩn hóa quyết định tập láng giềng. &
+      Penguins: chuẩn hóa z-score làm đổi gần một nửa tập 13 láng giềng (Jaccard $0{,}525$). \\
+    Giả định 2 & Láng giềng gần nhất phần lớn cùng cụm. Hợp lý khi khe giữa các cụm rộng hơn
+      khoảng cách láng giềng trong cụm; yếu ở vùng chồng lấn của dữ liệu tự nhiên. & DS2: cầu nối
+      rộng $0{,}69$, gần trung vị khoảng cách láng giềng $0{,}48$. Penguins: $15\%$ mẫu có láng
+      giềng khác loài trong 10 láng giềng gần nhất; CDC gốc đạt ARI cao nhất chỉ $0{,}080$ trên
+      84 cấu hình (Mục~\ref{sec:exp-penguins}). \\
+    Giả định 3 & Không có điểm trùng tọa độ. Hợp lý với số đo liên tục; vỡ với dữ liệu làm tròn
+      hoặc đo lặp, khi đó góc không xác định. & DS1: 25 cặp trùng; Penguins: 4 cặp trùng sau
+      làm tròn đến $0{,}1$ mm. \\
+    Giả định 4 & Phép nhúng giữ được láng giềng. Hợp lý khi nhúng ổn định giữa các lần chạy;
+      yếu với UMAP vì kết quả đổi theo seed và theo hệ điều hành. & ORL: một phần ba láng giềng
+      đổi theo seed (Jaccard $0{,}662$); Supplementary Table~7. \\
+    \midrule
+    Hướng mở 1 & So sánh trong cùng một không gian và chọn tham số không dùng nhãn: chạy mọi
+      phương pháp trên cùng embedding, chọn $k$ theo công thức của bài và ngưỡng theo TIN, báo
+      cáo trung bình qua nhiều seed UMAP. & Thiết kế thử: lặp lại ORL với tham số tự động và so
+      với K-means trên cùng embedding. \\
+    Hướng mở 2 & Ngưỡng DCM thích nghi theo vùng thay cho ngưỡng toàn cục. & Đề xuất và cách
+      kiểm ở phần phân tích cơ chế biên của chương này. \\
+    \bottomrule
+  \end{tabularx}
+\end{table*}

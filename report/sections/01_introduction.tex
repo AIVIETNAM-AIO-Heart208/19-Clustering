@@ -1,0 +1,265 @@
+% =====================================================================================
+% Chương 1 — Giới thiệu: bối cảnh, động lực và đóng góp (TV2).
+% Hình 1.1 sinh bằng scripts/ds2_dbscan_dilemma.py (mọi con số về DS2 trong chương do nhóm
+% tự chạy; K-means, DBSCAN lấy từ results/tables/baselines_synthetic.csv; ORL lấy từ
+% results/tables/orl_summary.csv; số hình học DS2 lấy từ results/tables/ds2_geometry.csv).
+%
+% Quy ước nhãn cho các chương khác (TV1 đặt khi ghép main.tex):
+%   sec:cdc-method (Chương 2, đã có trong 02_methodology.tex), sec:critique (Chương 3),
+%   sec:experiments (Chương 4).
+% Cần trong preamble: amsmath, graphicx, booktabs, tabularx, cite. Hình đặt trong
+%   report/figures/ như các chương khác. Biên dịch bằng XeLaTeX (xem preview-ch1.tex).
+% =====================================================================================
+
+\section{Giới thiệu}
+\label{sec:intro}
+
+\subsection{Bài toán qua một ví dụ}
+\label{sec:intro-problem}
+
+Phân cụm (\emph{clustering}) là học không giám sát (\emph{unsupervised learning}): ta có một
+tập điểm nhưng không có nhãn, và cần chia các điểm thành nhóm sao cho điểm cùng nhóm thì giống
+nhau, điểm khác nhóm thì khác nhau. Không có đáp án mẫu nên thuật toán chỉ dựa được vào hình
+dạng phân bố của dữ liệu.
+
+Lấy ví dụ bài toán nhận diện người nói (\emph{speaker recognition}), một ứng dụng mà bài báo
+cũng thử nghiệm~\cite{peng2022cdc}. Mỗi đoạn ghi âm được biến thành một vector đặc trưng giọng
+nói. Ta muốn gom các đoạn ghi âm của cùng một người vào một cụm mà không biết trước ai nói. Có
+hai tình huống khiến việc này khó:
+\begin{enumerate}
+  \item \textbf{Hai người có giọng gần giống nhau.} Hai cụm nằm sát nhau, và một vài đoạn ghi
+        âm lưng chừng (ví dụ người A nói lúc bị cảm) tạo thành một ``cây cầu'' nối hai cụm.
+        Bài báo gọi đây là \textbf{kết nối yếu} (\emph{weak connectivity}): hai cụm thật sự khác
+        nhau nhưng lại nối với nhau qua một dải điểm mảnh.
+  \item \textbf{Một người chỉ có vài đoạn ghi âm, và các đoạn khá khác nhau.} Cụm của người này
+        thưa hơn hẳn các cụm khác. Bài báo gọi đây là \textbf{mật độ không đồng đều}
+        (\emph{heterogeneous density}): các cụm trong cùng một bộ dữ liệu có mật độ chênh lệch
+        lớn.
+\end{enumerate}
+
+Hai lỗi này có hậu quả khác nhau. Gộp nhầm hai người khiến hệ thống tin rằng họ là một. Coi
+người có ít ghi âm là ``nhiễu'' thì người đó biến mất khỏi kết quả. Cái khó là hai tình huống
+đòi hỏi điều ngược nhau: muốn tách cây cầu thì phải ``khắt khe'' khi nối điểm, muốn giữ cụm thưa
+thì phải ``dễ dãi''.
+
+\textbf{Minh họa trên DS2.} Bộ dữ liệu tổng hợp DS2 (459 điểm, 6 cụm) mà bài báo dùng ở Hình~1
+chứa đúng hai khó khăn trên (Hình~\ref{fig:ds2-dilemma}):
+\begin{itemize}
+  \item Hai cụm tròn phía trên bên trái nối với nhau bằng một dải điểm. Tại cây cầu, khoảng
+        cách giữa hai cụm chỉ là $0{,}69$ đơn vị. Con số này gần bằng khoảng cách giữa hai điểm
+        láng giềng bên trong mỗi cụm (trung vị khoảng $0{,}48$).
+  \item Cụm phía dưới bên phải chỉ có 20 điểm. Khoảng cách láng giềng gần nhất của nó (trung vị
+        $2{,}06$) lớn gấp khoảng bốn lần các cụm còn lại.
+\end{itemize}
+Vì vậy không thể dùng một ngưỡng khoảng cách chung cho cả bộ dữ liệu: ngưỡng đủ lớn để nối các
+điểm của cụm thưa (khoảng $2$) thì cũng đủ lớn để đi qua cây cầu ($0{,}69$).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/ds2_dbscan_dilemma.pdf}
+  \caption{Thế khó của DBSCAN trên DS2 (nhóm tự chạy).
+    Trái: $\varepsilon = 0{,}65$ tách được hai cụm nối yếu, nhưng cả 20 điểm của cụm thưa bị
+    coi là nhiễu (dấu $\times$).
+    Giữa: $\varepsilon = 2{,}90$ giữ được cụm thưa thành một cụm, nhưng gộp hai cụm nối yếu, và
+    gộp luôn cụm vòng với cụm nhỏ bên trong.
+    Phải: trên lưới 525 cấu hình ($\varepsilon \in [0{,}30;\,4{,}00]$,
+    $\text{MinPts} \in [2;\,10]$), các cấu hình tách được cặp nối yếu đều có
+    $\varepsilon \le 1{,}7$, còn giữ trọn cụm thưa thì cần $\varepsilon \ge 2{,}9$. Không có
+    cấu hình nào đạt cả hai.}
+  \label{fig:ds2-dilemma}
+\end{figure*}
+
+\subsection{Hạn chế của các phương pháp trước}
+\label{sec:intro-prior}
+
+Bài báo chia các phương pháp trước thành hai nhóm~\cite{peng2022cdc}:
+\begin{itemize}
+  \item \textbf{Phân hoạch} (\emph{partition-based}): tìm tâm cụm rồi gán mỗi điểm cho tâm gần
+        nhất, như K-means~\cite{lloyd1982pcm} và CDP~\cite{rodriguez2014density}.
+  \item \textbf{Liên thông} (\emph{connectivity-based}): nối dần các điểm gần nhau thành cụm,
+        như DBSCAN~\cite{ester1996dbscan}.
+\end{itemize}
+Bài báo cũng nhắc đến các phương pháp \textbf{tìm biên} (\emph{boundary-seeking}) như
+LGC~\cite{wang2018lgc}: chúng tìm điểm biên của cụm trước rồi mới nối các điểm bên trong. CDC
+thuộc nhóm này. Dưới đây nhóm phân tích hai phương pháp gần CDC nhất: DBSCAN (cùng nối điểm theo
+lân cận) và LGC (cùng tìm biên). K-means được nhắc ngắn vì là phương pháp đối sánh trong thực
+nghiệm.
+
+\subsubsection{DBSCAN}
+
+\textbf{Ý tưởng.} Với bán kính $\varepsilon$ và số điểm tối thiểu $\text{MinPts}$, một điểm $p$
+là \textbf{điểm lõi} (\emph{core point}) nếu lân cận bán kính $\varepsilon$ của nó chứa đủ nhiều
+điểm:
+\begin{equation}
+  \left| N_\varepsilon(p) \right|
+  = \left| \{\, q : d(p, q) \le \varepsilon \,\} \right| \ge \text{MinPts},
+  \label{eq:dbscan-core}
+\end{equation}
+trong đó $d(p, q)$ là khoảng cách giữa hai điểm và $N_\varepsilon(p)$ là tập điểm trong lân cận
+$\varepsilon$ của $p$, tính cả chính $p$. Hai điểm lõi cách nhau không quá $\varepsilon$ thuộc
+cùng cụm. Điểm không phải lõi nhưng nằm trong lân cận của một điểm lõi được gán vào cụm đó. Các
+điểm còn lại là nhiễu. Nói cách khác, DBSCAN coi cụm là vùng có mật độ vượt một ngưỡng
+\emph{chung cho cả bộ dữ liệu}, ngưỡng này do cặp $(\varepsilon, \text{MinPts})$ quyết định.
+
+\textbf{Thất bại khi nào.} Chính ngưỡng mật độ chung là điểm yếu.
+\begin{itemize}
+  \item Với cụm thưa: khoảng cách giữa các điểm lớn hơn $\varepsilon$, điều
+        kiện~\eqref{eq:dbscan-core} không thỏa, nên cả cụm bị coi là nhiễu, hoặc bị vỡ thành
+        nhiều mảnh khi mật độ không đều~\cite{peng2022cdc}.
+  \item Với cặp cụm nối yếu: nếu các điểm trên cây cầu đủ dày để thành điểm lõi, DBSCAN đi qua
+        cây cầu và gộp hai cụm.
+\end{itemize}
+Trên DS2, nhóm dò 525 cấu hình và không có cấu hình nào giải quyết được cả hai
+(Hình~\ref{fig:ds2-dilemma}). Cấu hình mà nhóm chọn cho Mục~\ref{sec:experiments} có chỉ số
+Rand hiệu chỉnh (\emph{Adjusted Rand Index}, ARI) cao nhất. Nó vẫn bỏ mất cụm thưa: chỉ tìm được
+5 cụm, coi $4{,}4\%$ số điểm là nhiễu, và độ chính xác sau khi ghép cụm với lớp
+(\emph{accuracy}, ACC) chỉ còn
+$0{,}959$ dù ARI vẫn là $0{,}995$. ARI tính theo cặp điểm nên gần như không phạt việc mất một cụm
+20 điểm. Đây cũng là lý do nhóm báo cáo cả ba độ đo.
+
+\textbf{Hệ quả thực tế.} Người dùng phải chọn: tách cụm sát nhau hay giữ cụm thưa. Lựa chọn nào
+cũng mất một phần dữ liệu có ý nghĩa. Trong ví dụ nhận diện người nói, đó là gộp hai người giọng
+giống nhau, hoặc làm mất người có ít ghi âm. Với dữ liệu tế bào đơn bào (\emph{scRNA-seq}), mà
+bài báo nhắm tới, loại tế bào hiếm thường chính là cụm thưa.
+
+\subsubsection{LGC (Local Gravitation Clustering)}
+% Ghi chú cho nhóm: các nhận xét định tính về LGC dựa trên mô tả và Hình 1 của bài CDC.
+% TV1 sẽ cài LGC và chạy lại trên DS1–DS3 (notebook 01) để kiểm chứng. Trước khi nộp, đối
+% chiếu định nghĩa CE và CO với bài gốc wang2018lgc.
+
+\textbf{Ý tưởng.} LGC~\cite{wang2018lgc} coi các điểm như vật thể hút nhau trong một vùng lân
+cận. Từ lực hút của các láng giềng, LGC định nghĩa hai độ đo dựa trên dịch chuyển trung bình
+(\emph{mean-shift}): \textbf{độ trung tâm} (\emph{centrality}, CE) và \textbf{độ phối hợp}
+(\emph{coordination}, CO). Hai độ đo này đo mức nhất quán giữa lực hút tại một điểm và hướng
+dịch chuyển trung bình của các láng giềng. Điểm bên trong cụm bị kéo đều từ mọi phía nên lực gần
+như triệt tiêu. Điểm ở biên bị kéo lệch về phía trong cụm. Từ đó LGC chia điểm trong và điểm
+biên, rồi mở rộng cụm từ các điểm trong ra điểm biên, với khả năng nối giảm dần
+(\emph{damping})~\cite{peng2022cdc}.
+
+\textbf{Thất bại khi nào.} Hướng mean-shift luôn chỉ về phía có mật độ cao hơn. Nếu một cụm thưa
+nằm cạnh một cụm dày, vector dịch chuyển của các điểm trong cụm thưa bị kéo về phía cụm dày. Khi
+đó cả những điểm nằm giữa cụm thưa cũng trông giống điểm biên, nên LGC không tìm được điểm trong
+của cụm thưa~\cite{peng2022cdc}. Ở Hình~1 của bài báo, trên DS2, LGC gán các điểm của cụm thưa
+vào cụm vòng dày bên trái. Trên DS3, mật độ chênh lệch lớn giữa vòng ngoài và các chữ cái cũng
+làm LGC chia sai điểm trong và điểm biên.
+
+\textbf{Hệ quả thực tế.} LGC tách được cụm nối yếu nhờ tìm biên, nhưng độ đo vẫn phụ thuộc mật
+độ. Vì vậy LGC chỉ giải được một nửa bài toán: cụm thưa vẫn bị ``hút'' vào cụm dày bên cạnh.
+
+\subsubsection{K-means}
+
+K-means~\cite{lloyd1982pcm} gán mỗi điểm cho tâm gần nhất. Vì vậy mỗi cụm là một vùng lồi
+(\emph{convex}) quanh tâm, và K-means không tìm được cụm hình vòng hay hình cong. Trên DS2,
+K-means tách được hai cụm nối yếu, nhưng cắt cụm vòng làm đôi và gộp nửa vòng với cụm nhỏ bên
+trong (ARI $0{,}783$, Mục~\ref{sec:experiments}). K-means còn cần biết trước số cụm, điều mà các
+phương pháp liên thông và CDC không đòi hỏi.
+
+\subsubsection{Tóm tắt}
+
+Bảng~\ref{tab:prior-methods} tóm tắt khả năng của từng phương pháp với hai khó khăn ở
+Mục~\ref{sec:intro-problem}.
+
+\begin{table*}[t]
+  \centering
+  \caption{Khả năng của từng phương pháp với hai khó khăn ở Mục~\ref{sec:intro-problem}. Dòng
+    CDC là tuyên bố của bài báo~\cite{peng2022cdc}; nhóm kiểm chứng ở
+    Mục~\ref{sec:experiments}.}
+  \label{tab:prior-methods}
+  \begin{tabularx}{\textwidth}{@{}lccc X@{}}
+    \toprule
+    Phương pháp & Cụm hình bất kỳ & Cụm thưa & Cụm nối yếu & Lý do chính \\
+    \midrule
+    K-means & Không & Có thể & Có & Gán theo tâm gần nhất, cụm luôn lồi \\
+    DBSCAN & Có & Không & Không, nếu cùng một $\varepsilon$ & Ngưỡng mật độ chung cho cả bộ dữ liệu \\
+    LGC & Có & Không & Có & Độ đo dựa trên mean-shift, bị cụm dày kéo lệch \\
+    CDC & Có & Có, theo bài báo & Có, theo bài báo & Độ đo dựa trên \emph{hướng} của láng giềng, không dựa trên mật độ \\
+    \bottomrule
+  \end{tabularx}
+\end{table*}
+
+\subsection{Ý tưởng của CDC}
+\label{sec:intro-idea}
+
+CDC đổi câu hỏi ``vùng này dày hay thưa?'' thành câu hỏi ``\emph{láng giềng của điểm này có bao
+quanh nó từ mọi hướng không?}''. Một điểm nằm trong cụm có láng giềng ở khắp các phía. Một điểm
+ở biên chỉ có láng giềng ở một phía. Điều này không phụ thuộc mật độ: một điểm giữa cụm thưa vẫn
+có láng giềng bao quanh, chỉ là chúng ở xa hơn. CDC đo độ đều theo hướng này bằng \textbf{độ đo
+trung tâm hướng} (\emph{Direction Centrality Metric}, DCM), chia điểm trong và điểm biên.
+
+Sau đó, các điểm biên được dùng như một ``hàng rào'' (\emph{cage}). Mỗi điểm trong chỉ được nối
+với điểm khác trong phạm vi khoảng cách tới điểm biên gần nhất của nó. Do đó kết nối không vượt
+được hàng rào để sang cụm bên cạnh. Ở cây cầu của DS2, các điểm trên cầu có láng giềng chỉ ở hai
+phía nên bị coi là điểm biên. Cây cầu vì thế trở thành hàng rào chứ không còn là lối đi giữa hai
+cụm. Chi tiết công thức ở Mục~\ref{sec:cdc-method}.
+
+\subsection{Đóng góp của bài báo}
+\label{sec:intro-contrib}
+
+Nhóm chia các đóng góp theo ba loại. Đánh giá chi tiết mức độ thuyết phục của từng đóng góp nằm
+ở Mục~\ref{sec:critique}.
+
+\textbf{Đóng góp lý thuyết.}
+\begin{itemize}
+  \item \textbf{Độ đo DCM} cho trường hợp 2D: phương sai của các góc tạo bởi $k$ láng giềng quanh
+        một điểm, kèm cực trị đã chứng minh. Giá trị nhỏ nhất bằng $0$ khi các góc đều nhau; giá
+        trị lớn nhất bằng $4(k-1)\pi^2/k^2$ khi mọi láng giềng cùng một hướng. Nhờ có cực trị,
+        DCM được chuẩn hóa về $[0, 1]$ (Supplementary Note~1 của~\cite{peng2022cdc}).
+  \item \textbf{Lập luận rằng hàng rào điểm biên ngăn kết nối xuyên cụm}: nếu hai điểm trong
+        thuộc hai cụm khác nhau mà được nối, thì trong vùng giữa chúng phải có điểm biên, mâu
+        thuẫn với định nghĩa bán kính với tới. Nhóm lưu ý đây là lập luận có điều kiện: nó chỉ
+        đúng khi điểm biên được nhận diện đầy đủ. Bài báo cũng tự nêu ngoại lệ khi biên bị nhận
+        diện thiếu.
+  \item \textbf{Mở rộng DCM sang nhiều chiều}: chiếu láng giềng lên mặt cầu đơn vị, chia mặt cầu
+        bằng bao lồi, rồi xấp xỉ ``góc'' bằng thể tích đơn hình.
+  \item \textbf{Ước lượng số điểm biên} từ lưới tam giác (TIN) và công thức Euler 2D,
+        $B = 2V - F - 2C$. Đây là cơ sở cho cách chọn ngưỡng tự động.
+\end{itemize}
+
+\textbf{Đóng góp kỹ thuật.}
+\begin{itemize}
+  \item \textbf{Thuật toán CDC} gồm ba bước: chia điểm trong và điểm biên, nối điểm trong trong
+        hàng rào, rồi gán điểm biên cho điểm trong gần nhất. Chỉ có hai tham số, $k$ và
+        $T_{\mathrm{DCM}}$.
+  \item \textbf{Tham số \emph{ratio}} (tỉ lệ điểm trong) thay cho ngưỡng $T_{\mathrm{DCM}}$.
+        \emph{ratio} có ý nghĩa trực quan và ít nhạy hơn theo phân tích độ nhạy của tác giả.
+        Khoảng gợi ý là $0{,}70$--$0{,}99$.
+  \item \textbf{Cách chọn tham số tự động}: công thức kinh nghiệm cho $k$ theo số điểm $n$, và
+        cách chọn $T_{\mathrm{DCM}}$ dựa trên TIN.
+  \item \textbf{Phân tích độ phức tạp}: bài báo nêu xấp xỉ $O(n^2)$, và $O(n \log n)$ khi tìm
+        láng giềng bằng chỉ mục như KD-tree. Nhóm lưu ý chỉ mục chỉ tăng tốc bước tìm láng
+        giềng; bước nối các cặp điểm trong vẫn bậc hai (Mục~\ref{sec:cdc-method}). Ngoài ra bài báo kết hợp CDC với các bước lọc nhiễu dùng chung $k$ (IDM,
+        RKNN, LOF).
+  \item \textbf{Mã nguồn công khai} bằng MATLAB, R và Python.
+\end{itemize}
+
+\textbf{Đóng góp thực nghiệm.}
+\begin{itemize}
+  \item So sánh với 38 phương pháp trên 47 bộ dữ liệu theo phần Introduction của bài: 17 bộ
+        tổng hợp, 15 bộ scRNA-seq, 2 bộ CyTOF, 2 bộ giọng nói, 8 bộ UCI, 1 bộ chữ viết tay
+        (MNIST10k) và 1 bộ ảnh khuôn mặt (ORL). Cộng các nhóm này được 46 bộ; nhóm chưa xác
+        định được bộ còn lại trong bài.
+  \item Ứng dụng trong sinh học tế bào: CDC phân cụm nhiều vòng để tìm loại tế bào và phân loại
+        con.
+  \item Phân tích độ nhạy tham số bằng lấy mẫu phân tầng, so sánh $k$, $T_{\mathrm{DCM}}$ và
+        \emph{ratio}.
+\end{itemize}
+
+\textbf{Nhận xét của nhóm.} Đóng góp cốt lõi là ý tưởng đo \emph{hướng} thay vì \emph{mật độ}.
+Nhờ vậy CDC nhắm thẳng vào gốc của cả hai khó khăn ở Mục~\ref{sec:intro-problem}. Các đóng góp
+còn lại (\emph{ratio}, cách chọn $k$, TIN, mở rộng nhiều chiều) giúp ý tưởng này dùng được trong
+thực tế. Có hai điểm nhóm sẽ kiểm tra kỹ ở Mục~\ref{sec:critique} và
+Mục~\ref{sec:experiments}:
+\begin{itemize}
+  \item Trên dữ liệu thực nhiều chiều, CDC chạy sau bước giảm chiều UMAP (\emph{Uniform
+        Manifold Approximation and Projection}): bài báo ghi rõ với UCI và
+        MNIST10k, còn với ORL chỉ mã công khai của tác giả~\cite{peng2022toolkit} cho thấy điều
+        này. Một phần cải thiện có thể đến từ UMAP. Trên ORL, K-means chạy trên cùng không gian nhúng
+        (\emph{embedding}) UMAP đạt ARI trung bình $0{,}812$ qua 20 lần chạy với 20 giá trị
+        khởi tạo ngẫu nhiên (\emph{seed}) khác nhau, so với $0{,}607$ khi chạy trên đặc trưng
+        Gabor.
+  \item DCM nhiều chiều (phương trình~18--23 của bài) tính từ diện tích các đơn hình phẳng
+        thay cho góc khối thật. Nhóm dựng một ví dụ 3D trong đó công thức này xếp hai cấu hình
+        láng giềng theo thứ tự ngược với góc khối chính xác. Ngoài ra, khi mọi láng giềng dồn
+        về một phía, tâm nằm ngoài bao lồi của các hướng và phép chia mặt cầu mất cơ sở hình học,
+        dù đây đúng là loại điểm biên rõ nhất. Phân tích chi tiết ở Mục~\ref{sec:critique}.
+\end{itemize}
