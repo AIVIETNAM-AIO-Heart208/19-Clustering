@@ -1,0 +1,25 @@
+Phương pháp,Lớp thật,Số điểm,Số mảnh cụm,Số điểm nhiễu,Gộp với lớp,Trạng thái
+K-means,Lớp 1 — cụm dày phi cầu (92 điểm),92,1,0,--,Nhận diện chính xác (1 cụm riêng)
+K-means,Lớp 2 — cụm vòng ngoài (158 điểm),158,2,0,3,Bị tách thành 2 mảnh & gộp với lớp [3]
+K-means,Lớp 3 — cụm đảo trong vòng (16 điểm),16,2,0,2,Bị tách thành 2 mảnh & gộp với lớp [2]
+K-means,Lớp 4 — cụm thưa góc phải dưới (20 điểm),20,1,0,--,Nhận diện chính xác (1 cụm riêng)
+K-means,Lớp 5 — cụm tròn nối yếu trái (86 điểm),86,1,0,--,Nhận diện chính xác (1 cụm riêng)
+K-means,Lớp 6 — cụm tròn nối yếu phải (87 điểm),87,1,0,--,Nhận diện chính xác (1 cụm riêng)
+CDP,Lớp 1 — cụm dày phi cầu (92 điểm),92,1,0,--,Nhận diện chính xác (1 cụm riêng)
+CDP,Lớp 2 — cụm vòng ngoài (158 điểm),158,2,0,"3, 4","Bị tách thành 2 mảnh & gộp với lớp [3, 4]"
+CDP,Lớp 3 — cụm đảo trong vòng (16 điểm),16,1,0,"2, 4","Giữ liền mạch nhưng gộp với lớp [2, 4]"
+CDP,Lớp 4 — cụm thưa góc phải dưới (20 điểm),20,1,0,"2, 3","Giữ liền mạch nhưng gộp với lớp [2, 3]"
+CDP,Lớp 5 — cụm tròn nối yếu trái (86 điểm),86,1,0,--,Nhận diện chính xác (1 cụm riêng)
+CDP,Lớp 6 — cụm tròn nối yếu phải (87 điểm),87,2,0,--,Bị tách thành 2 mảnh
+DBSCAN,Lớp 1 — cụm dày phi cầu (92 điểm),92,1,0,--,Nhận diện chính xác (1 cụm riêng)
+DBSCAN,Lớp 2 — cụm vòng ngoài (158 điểm),158,1,0,--,Nhận diện chính xác (1 cụm riêng)
+DBSCAN,Lớp 3 — cụm đảo trong vòng (16 điểm),16,1,0,--,Nhận diện chính xác (1 cụm riêng)
+DBSCAN,Lớp 4 — cụm thưa góc phải dưới (20 điểm),20,0,20,--,Mất trọn cụm (20 điểm nhiễu)
+DBSCAN,Lớp 5 — cụm tròn nối yếu trái (86 điểm),86,1,0,--,Nhận diện chính xác (1 cụm riêng)
+DBSCAN,Lớp 6 — cụm tròn nối yếu phải (87 điểm),87,1,0,--,Nhận diện chính xác (1 cụm riêng)
+CDC,Lớp 1 — cụm dày phi cầu (92 điểm),92,1,0,4,Giữ liền mạch nhưng gộp với lớp [4]
+CDC,Lớp 2 — cụm vòng ngoài (158 điểm),158,1,0,--,Nhận diện chính xác (1 cụm riêng)
+CDC,Lớp 3 — cụm đảo trong vòng (16 điểm),16,1,0,--,Nhận diện chính xác (1 cụm riêng)
+CDC,Lớp 4 — cụm thưa góc phải dưới (20 điểm),20,1,0,1,Giữ liền mạch nhưng gộp với lớp [1]
+CDC,Lớp 5 — cụm tròn nối yếu trái (86 điểm),86,1,0,--,Nhận diện chính xác (1 cụm riêng)
+CDC,Lớp 6 — cụm tròn nối yếu phải (87 điểm),87,1,0,--,Nhận diện chính xác (1 cụm riêng)

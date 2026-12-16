@@ -1,0 +1,4 @@
+Biến thể,Bán kính nối,Số cạnh nội bộ,Cạnh xuyên lớp,Số cụm,ACC,NMI,ARI
+CDC chuẩn (bán kính địa phương r_i),"min=0.3041, med=0.8322, max=4.3204",3098,3,5,0.9564,0.9629,0.952
+Ablation (bán kính hằng = trung vị r_med),hằng số r_med=0.8322 (2*r_med=1.6643),2299,0,17,0.963,0.9684,0.9952
+Chênh lệch (Ablation − Chuẩn),"giữ 2045, thêm +254, mất -1053",-799,-3,12,0.0065,0.0056,0.0432

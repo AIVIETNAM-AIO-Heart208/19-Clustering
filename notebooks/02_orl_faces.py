@@ -16,7 +16,7 @@ def _():
         theo Hình 5d của bài báo. Đây là thực nghiệm so sánh hiệu năng chính trong phạm vi cốt
         lõi mà nhóm chọn.
 
-        **Pipeline** (chi tiết và nguồn từng tham số ở `docs/handoff-orl.md`):
+        **Pipeline** (chi tiết và nguồn từng tham số ở `data/README.md` và `docs/implementation_spec.md`):
 
         400 ảnh → đặc trưng Gabor 2240 chiều → chuẩn hóa min–max → PCA 80 chiều → UMAP 2 chiều → CDC
 
@@ -105,7 +105,7 @@ def _():
     KMEANS_N_INIT = 1
     LOG_TO_WANDB = True
 
-    # Tâm violin Hình 5d, đọc xấp xỉ ±0.02 (xem docs/handoff-orl.md).
+    # Tâm violin Hình 5d, đọc xấp xỉ ±0.02 (xem data/README.md và docs/implementation_spec.md).
     PAPER_FIG5D = {
         "K-means": {"ACC": 0.65, "NMI": 0.89, "ARI": 0.62},
         "Co-Reg": {"ACC": 0.72, "NMI": 0.875, "ARI": 0.65},
@@ -333,33 +333,27 @@ def _(mo):
     mo.md(r"""
     ## 7. CDC
 
-    Notebook gọi `cdc(X, k, ratio)` trong `src/cdc.py` do TV1 cài. Hàm trả về mảng nhãn,
-    hoặc một đối tượng có thuộc tính `labels`. CDC tự quyết định số cụm. Khi `src/cdc.py`
-    chưa có hàm này, ô dưới bỏ qua CDC để notebook vẫn chạy trọn với Run All.
+    Notebook gọi bắt buộc `cdc(X, k=..., ratio=...)` trong `src/cdc.py` do TV1 cài. Hàm trả về
+    mảng nhãn cụm nguyên một chiều theo đúng thứ tự hàng gốc. CDC tự quyết định số cụm.
     """)
 
 
 @app.cell
 def _(CDC_PARAMS, SEEDS, embeddings, evaluate, mo, np, time, y_true):
-    try:
-        from src.cdc import cdc as _cdc
-    except ImportError:
-        _cdc = None
+    from src.cdc import cdc as _cdc
 
     cdc_rows = []
     cdc_labels = {}
-    if _cdc is None:
-        _status = mo.md("> **Chưa có hàm `cdc` trong `src/cdc.py`** (phần của TV1). Bỏ qua CDC trong lần chạy này.")
-    else:
-        for _s in SEEDS:
-            _t0 = time.perf_counter()
-            _out = _cdc(embeddings[_s], **CDC_PARAMS)
-            _labels = np.asarray(getattr(_out, "labels", _out))
-            cdc_labels[_s] = _labels
-            cdc_rows.append({"method": "CDC (UMAP 2D)", "seed": _s, **evaluate(y_true, _labels),
-                             "runtime_s": time.perf_counter() - _t0})
-        _status = mo.md(f"Đã chạy CDC với {len(SEEDS)} seed.")
-    _status
+    for _s in SEEDS:
+        _t0 = time.perf_counter()
+        _out = _cdc(embeddings[_s], **CDC_PARAMS)
+        _labels = np.asarray(getattr(_out, "labels", _out))
+        assert _labels.shape == y_true.shape and np.isfinite(_labels).all(), f"Nhãn CDC không hợp lệ ở seed {_s}"
+        cdc_labels[_s] = _labels
+        cdc_rows.append({"method": "CDC (UMAP 2D)", "seed": _s, **evaluate(y_true, _labels),
+                         "runtime_s": time.perf_counter() - _t0})
+    assert len(cdc_rows) == len(SEEDS)
+    mo.md(f"Đã chạy CDC (`src/cdc.py`) với đủ {len(SEEDS)} seed.")
     return (cdc_rows,)
 
 
@@ -432,7 +426,7 @@ def _(
 
 
 @app.cell
-def _(PAPER_FIG5D, all_rows, np, plt):
+def _(PAPER_FIG5D, all_rows, mo, np, plt):
     _methods = list(dict.fromkeys(r["method"] for r in all_rows))
     _paper_key = {"K-means (Gabor)": "K-means", "CDC (UMAP 2D)": "CDC"}
     _fig, _axes = plt.subplots(3, 1, figsize=(7, 8), sharex=True)
@@ -451,6 +445,11 @@ def _(PAPER_FIG5D, all_rows, np, plt):
     _axes[-1].set_xticks(range(1, len(_methods) + 1), _methods)
     _fig.suptitle("Phân phối ACC, NMI, ARI trên ORL qua 20 seed (nhóm tự chạy)")
     _fig.tight_layout()
+    _root_dir = mo.notebook_dir().parent
+    (_root_dir / "results" / "figures").mkdir(parents=True, exist_ok=True)
+    (_root_dir / "report" / "figures").mkdir(parents=True, exist_ok=True)
+    _fig.savefig(_root_dir / "results" / "figures" / "orl_violin.png", dpi=220)
+    _fig.savefig(_root_dir / "report" / "figures" / "orl_violin.pdf")
     violin_fig = _fig
     violin_fig
     return (violin_fig,)
@@ -458,6 +457,7 @@ def _(PAPER_FIG5D, all_rows, np, plt):
 
 @app.cell
 def _(all_rows, csv, knn_stats, mo, summary):
+    assert "CDC (UMAP 2D)" in summary, "Thiếu kết quả CDC trước khi ghi bảng ORL."
     _out = mo.notebook_dir().parent / "results" / "tables"
     _out.mkdir(parents=True, exist_ok=True)
     _cols = ["method", "seed", "ACC", "NMI", "ARI", "n_clusters", "runtime_s"]
@@ -581,23 +581,33 @@ def _(mo):
     mo.md(r"""
     ## 10. Nhận xét
 
-    *Phần này cập nhật sau khi có kết quả CDC của TV1.*
-
-    - **K-means trên Gabor** cùng mức với Hình 5d. ARI trung bình bám sát bài báo, ACC hơi
-      cao hơn, NMI hơi thấp hơn. Phân phối cũng rộng như violin của tác giả. Điều này cho
-      thấy pipeline Gabor của nhóm tái tạo đúng đầu vào.
-    - **K-means trên UMAP 2D** tăng mạnh so với K-means trên Gabor (ACC trung bình 0.858 so
-      với 0.720, ARI 0.812 so với 0.607; `results/tables/orl_summary.csv`). Một phần lớn
-      khoảng cách giữa CDC và K-means trong Hình 5d có thể đến từ bước UMAP chứ không phải từ
-      CDC. Với ORL, bài báo không ghi có dùng UMAP; cấu hình UMAP lấy từ `main.m` của tác giả.
-    - **Láng giềng trước khi chạy CDC.** Độ thuần 5 láng giềng tăng từ 0.886 (Gabor) lên
-      0.897 (PCA) và 0.931 (UMAP, trung bình 20 seed). Nhưng giữa seed 0 và các seed khác,
-      tập 5 láng giềng chỉ trùng trung bình 0.662 (Jaccard), tức khoảng một phần ba láng
-      giềng đổi theo seed (`results/tables/orl_knn_purity.csv`). Vì vậy nhóm dự đoán biến
-      động của CDC giữa các lần chạy chủ yếu đến từ UMAP; kiểm khi có kết quả CDC.
-    - Khi có CDC, cần so sánh: (i) CDC với K-means trên **cùng** embedding; (ii) số cụm CDC
-      tìm được so với 40, vì lần chạy tốt nhất trong Hình 5e có nhãn tới 47; (iii) độ biến
-      động giữa các seed UMAP.
+    - **K-means trên Gabor** cùng mức với Hình 5d (ACC `0.720 ± 0.033`, NMI `0.859 ± 0.018`,
+      ARI `0.607 ± 0.045`; lệch tương đối `10.8%`, `3.5%`, `2.1%` so với tâm violin của bài).
+      Phân phối rộng tương tự violin của tác giả, xác nhận pipeline Gabor tái tạo đúng đầu vào.
+    - **K-means trên UMAP 2D** tăng mạnh so với K-means trên Gabor (ACC `0.858 ± 0.011`, NMI
+      `0.944 ± 0.005`, ARI `0.812 ± 0.014`). Phần lớn khoảng cách giữa CDC và K-means trong
+      Hình 5d nhiều khả năng đến từ bước UMAP chứ không chỉ từ CDC.
+    - **CDC của nhóm (`src/cdc.py`) trên cùng 20 embedding UMAP 2D** đạt ACC `0.767 ± 0.029`
+      (max `0.820`), NMI `0.934 ± 0.009` (max `0.949`), ARI `0.730 ± 0.059` (max `0.824`), với
+      số cụm trung bình `49.2` (từ `43` đến `53` cụm cho 40 người).
+      - **Đối chiếu mã gốc của tác giả trên cùng 20 embedding:** rất sát nhau (`0.768`, `0.934`,
+        `0.742`; max ARI `0.821`; trung bình `51.2` cụm). Trên mọi seed, số cụm của nhóm nhỏ hơn
+        hoặc bằng mã Python tác giả (khớp tuyệt đối ở seed 11 và 15), do bản nhóm lấy đầy đủ thành
+        phần liên thông theo phương trình (4) còn vòng lặp mã Python tác giả bỏ qua cạnh xuất phát
+        từ đỉnh đã gán nhãn nên tách thêm trung bình ~2 cụm mỗi seed.
+      - **Đối chiếu K-means trên cùng embedding:** K-means (được cấp trước đúng 40 cụm) vượt cả
+        CDC nhóm lẫn CDC gốc về ARI trung bình (`0.812` so với `0.730` và `0.742`) và ổn định hơn
+        rõ rệt (độ lệch chuẩn ARI `0.014` so với `0.059`), do CDC tách thừa cụm nên bị trừ điểm ACC
+        và ARI.
+      - **Đối chiếu Hình 5d của bài báo:** lệch tương đối của CDC nhóm là `13.9%` (ACC), `3.7%`
+        (NMI), `18.0%` (ARI trung bình) và `10.4%` (ARI tốt nhất `0.8243` so với `0.9202`). Vì
+        CDC nhóm và mã Python tác giả khớp sát nhau trên cùng embedding, phần chênh lệch lớn so
+        với bài báo nằm ở bước UMAP (tác giả dùng UMAP trên MATLAB, phụ lục ghi rõ UMAP đổi theo
+        hệ điều hành) và cấu hình/số lần chạy tạo Hình 5d không được công bố đầy đủ.
+    - **Biến động giữa các seed UMAP:** độ thuần 5 láng giềng tăng từ `0.886` (Gabor) lên `0.897`
+      (PCA) và `0.931` (UMAP), nhưng Jaccard tập 5 láng giềng giữa seed 0 và các seed khác chỉ đạt
+      `0.662`. Việc khoảng một phần ba láng giềng thay đổi theo seed giải thích độ rộng lớn của
+      phân phối ARI của CDC (`0.588`–`0.824`), khớp với dự đoán trước khi chạy CDC.
     """)
 
 

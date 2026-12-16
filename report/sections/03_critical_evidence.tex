@@ -42,9 +42,10 @@ ARI $0{,}812$, trong khi tâm violin của CDC là ACC $\sim\!0{,}89$ và ARI $\
 dùng cấu hình như mã gốc thì giả thuyết của nhóm là phần lớn khoảng cách giữa CDC và K-means trong
 hình đến từ bước UMAP, không phải từ CDC. Nhóm đã chạy hàm CDC công khai của tác giả trên cùng 20
 embedding: ARI trung bình $0{,}742$, thấp hơn K-means trên cùng embedding ($0{,}812$) và thấp hơn
-nhiều so với Hình~5d (Mục~\ref{sec:exp-orl}). Vì embedding của nhóm khác bản MATLAB của tác giả,
-kết quả này chưa bác bỏ Hình~5d, nhưng cho thấy ưu thế của CDC trên ORL không bền khi đổi phép
-nhúng.
+nhiều so với Hình~5d (Mục~\ref{sec:exp-orl}); bản CDC do nhóm tự cài (\texttt{src/cdc.py})
+cũng cho kết quả tương đồng sát ($0{,}730 \pm 0{,}059$, tốt nhất $0{,}824$). Vì embedding của
+nhóm khác bản MATLAB của tác giả, kết quả này chưa bác bỏ Hình~5d, nhưng cho thấy ưu thế của CDC
+trên ORL không bền khi đổi phép nhúng.
 
 \subsection{Ảnh hưởng của tiền xử lý}
 \label{sec:critique-preprocessing}
@@ -59,8 +60,9 @@ bằng chỉ số Jaccard (kích thước phần giao chia cho phần hợp củ
   \item \textbf{ORL, $k = 5$.} Độ thuần láng giềng tăng từ $0{,}886$ trên đặc trưng Gabor lên
         $0{,}897$ sau PCA 80 chiều và $0{,}931$ trên UMAP 2D, trung bình 20 seed. Giữa seed 0
         và các seed còn lại, tập láng giềng trên UMAP chỉ trùng $0{,}662$. Khoảng một phần ba
-        láng giềng thay đổi theo seed. Vì vậy nhóm dự đoán biến động của CDC giữa các lần chạy
-        chủ yếu đến từ UMAP; dự đoán này được kiểm khi có kết quả CDC.
+        láng giềng thay đổi theo seed. Thực nghiệm CDC trên cùng 20 seed xác nhận biến động lớn
+        này: ARI của CDC nhóm dao động từ $0{,}588$ đến $0{,}824$ (độ lệch chuẩn $0{,}059$, gấp
+        hơn bốn lần độ lệch chuẩn $0{,}014$ của K-means trên cùng embedding).
   \item \textbf{Palmer Penguins, $k = 13$.} DCM không đổi khi co giãn đều mọi trục, như đã
         nêu ở Mục~\ref{sec:cdc-method}. Chuẩn hóa z-score (trừ trung bình rồi chia độ lệch chuẩn của từng
         biến) lại co giãn mỗi trục một hệ số. Tập
@@ -104,8 +106,8 @@ Mục~\ref{sec:critique-evidence} và Mục~\ref{sec:critique-preprocessing}.
     Hạn chế 1 & Bằng chứng trên dữ liệu thực trộn lẫn đóng góp của UMAP với đóng góp của CDC,
       và tham số được chọn theo ARI cao nhất. & UCI: chỉ CDC gắn hậu tố UMAP, tham số chọn theo
       ARI cao nhất (Supplementary Table~4, 7). ORL theo mã gốc: K-means trên UMAP tăng ARI từ
-      $0{,}607$ lên $0{,}812$, còn CDC gốc trên cùng embedding chỉ đạt $0{,}742$
-      (Mục~\ref{sec:critique-evidence}). \\
+      $0{,}607$ lên $0{,}812$, còn CDC nhóm và CDC gốc trên cùng embedding chỉ đạt $0{,}730$ và
+      $0{,}742$ (Mục~\ref{sec:critique-evidence}). \\
     Hạn chế 2 & Lỗi nhận diện biên lan qua các bước sau; một ngưỡng toàn cục khó hợp với cả
       cụm dày lẫn cụm thưa. & Discussion của bài; phân tích cơ chế biên ở đầu chương. \\
     Hạn chế 3 & DCM nhiều chiều theo (19)--(23) của bài có thể xếp thứ tự ngược với góc khối
@@ -120,8 +122,8 @@ Mục~\ref{sec:critique-evidence} và Mục~\ref{sec:critique-preprocessing}.
     Giả định 2 & Láng giềng gần nhất phần lớn cùng cụm. Hợp lý khi khe giữa các cụm rộng hơn
       khoảng cách láng giềng trong cụm; yếu ở vùng chồng lấn của dữ liệu tự nhiên. & DS2: cầu nối
       rộng $0{,}69$, gần trung vị khoảng cách láng giềng $0{,}48$. Penguins: $15\%$ mẫu có láng
-      giềng khác loài trong 10 láng giềng gần nhất; CDC gốc đạt ARI cao nhất chỉ $0{,}080$ trên
-      84 cấu hình (Mục~\ref{sec:exp-penguins}). \\
+      giềng khác loài trong 10 láng giềng gần nhất; trên 84 cấu hình, CDC nhóm đạt ARI cao nhất
+      $0{,}034$ và CDC gốc chỉ đạt $0{,}080$ (Mục~\ref{sec:exp-penguins}). \\
     Giả định 3 & Không có điểm trùng tọa độ. Hợp lý với số đo liên tục; vỡ với dữ liệu làm tròn
       hoặc đo lặp, khi đó góc không xác định. & DS1: 25 cặp trùng; Penguins: 4 cặp trùng sau
       làm tròn đến $0{,}1$ mm. \\

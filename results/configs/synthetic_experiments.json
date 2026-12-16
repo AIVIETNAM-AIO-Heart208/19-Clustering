@@ -1,0 +1,148 @@
+{
+  "datasets": {
+    "DS1": {
+      "n_rows": 999,
+      "n_unique": 974,
+      "n_internal_unique": 681,
+      "n_boundary_unique": 293,
+      "n_edges": 13129,
+      "cdc_params": {
+        "k": 30,
+        "ratio": 0.7
+      },
+      "cdp_params": {
+        "percent": 2.0,
+        "kernel": "gaussian",
+        "n_clusters": 10,
+        "dc": 0.10198038816452026,
+        "note": "n_clusters đặt bằng số lớp thật (tương tự K-means)"
+      },
+      "kmeans_params": {
+        "n_clusters": 10,
+        "n_init": 10,
+        "random_state": 0
+      },
+      "dbscan_params": {
+        "eps": 0.15606641220460685,
+        "min_samples": 7,
+        "selection": "grid search, max ARI vs ground truth (oracle)",
+        "min_samples_grid": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          15,
+          20,
+          25,
+          30
+        ],
+        "eps_grid_size": 40
+      },
+      "lgc_status": "skipped_missing_verified_fulltext_ieee_10.1109/TCYB.2017.2695218"
+    },
+    "DS2": {
+      "n_rows": 459,
+      "n_unique": 459,
+      "n_internal_unique": 307,
+      "n_boundary_unique": 152,
+      "n_edges": 3098,
+      "cdc_params": {
+        "k": 8,
+        "ratio": 0.67
+      },
+      "cdp_params": {
+        "percent": 2.0,
+        "kernel": "gaussian",
+        "n_clusters": 6,
+        "dc": 1.1672617197036743,
+        "note": "n_clusters đặt bằng số lớp thật (tương tự K-means)"
+      },
+      "kmeans_params": {
+        "n_clusters": 6,
+        "n_init": 10,
+        "random_state": 0
+      },
+      "dbscan_params": {
+        "eps": 0.8057713970287539,
+        "min_samples": 4,
+        "selection": "grid search, max ARI vs ground truth (oracle)",
+        "min_samples_grid": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          15,
+          20,
+          25,
+          30
+        ],
+        "eps_grid_size": 40
+      },
+      "lgc_status": "skipped_missing_verified_fulltext_ieee_10.1109/TCYB.2017.2695218"
+    },
+    "DS3": {
+      "n_rows": 7247,
+      "n_unique": 7247,
+      "n_internal_unique": 6667,
+      "n_boundary_unique": 580,
+      "n_edges": 212018,
+      "cdc_params": {
+        "k": 11,
+        "ratio": 0.92
+      },
+      "cdp_params": {
+        "percent": 2.0,
+        "kernel": "gaussian",
+        "n_clusters": 7,
+        "dc": 18.590517044067383,
+        "note": "n_clusters đặt bằng số lớp thật (tương tự K-means)"
+      },
+      "kmeans_params": {
+        "n_clusters": 7,
+        "n_init": 10,
+        "random_state": 0
+      },
+      "dbscan_params": {
+        "eps": 38.305468277282316,
+        "min_samples": 3,
+        "selection": "grid search, max ARI vs ground truth (oracle)",
+        "min_samples_grid": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          15,
+          20,
+          25,
+          30
+        ],
+        "eps_grid_size": 40
+      },
+      "lgc_status": "skipped_missing_verified_fulltext_ieee_10.1109/TCYB.2017.2695218"
+    }
+  },
+  "env": {
+    "python": "3.13.9",
+    "os": "Windows-11-10.0.26100-SP0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.10.0",
+    "umap-learn": "0.6.0",
+    "matplotlib": "3.11.2",
+    "marimo": "0.26.1",
+    "wandb": "0.31.3",
+    "git_commit": "638d9fb"
+  }
+}

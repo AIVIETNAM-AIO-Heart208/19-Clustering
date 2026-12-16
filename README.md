@@ -21,11 +21,12 @@ Xem [checklist và lịch bàn giao](PROJECT_CHECKLIST.md).
 | [Phân tích phê bình](docs/critical_analysis.md) | Bằng chứng, hạn chế kỹ thuật và hướng mở |
 | [Đặc tả triển khai](docs/implementation_spec.md) | Hợp đồng đầu vào, quy tắc tái hiện và ca kiểm thử |
 
-Chạy kiểm chứng toán học từ thư mục gốc bằng lệnh sau.
+Chạy kiểm chứng toán học và bộ kiểm thử tự động từ thư mục gốc:
 
-    python scripts/verify_mathematics.py
-
-Thêm tùy chọn --ds1 PATH nếu đã có bản DS1 gốc và muốn kiểm tra số dòng trùng.
+```powershell
+.\.venv\Scripts\python.exe scripts/verify_mathematics.py --ds1 data/synthetic/DS1.txt
+.\.venv\Scripts\python.exe -m pytest -v tests/
+```
 
 Mã nguồn hình nằm trong [thư mục SVG](report/figures/source/). Để xuất lại ba PDF vector, chạy lệnh sau với đường dẫn Chrome, Chromium hoặc Edge trên máy.
 
@@ -61,23 +62,32 @@ Lệnh đầu chạy K-means và DBSCAN trên DS1–DS3 (kết quả trong `resu
 
 Script tải hàm `cdc_cluster` trong `Toolkit/Python/cdc.py` của repo [ZPGuiGroupWhu/ClusteringDirectionCentrality](https://github.com/ZPGuiGroupWhu/ClusteringDirectionCentrality) (commit `8569c6a`, Peng và cộng sự, 2022) vào `data/reference/`, kiểm SHA-256, rồi gọi nguyên trạng trên đúng đầu vào của notebook 02 và 04 (lệnh thứ hai: DS1–DS3 với tham số Supplementary Table 7). Repo của tác giả không kèm giấy phép nên mã đó **không được chép** vào repo này; nó chỉ dùng để lấy cột "số từ mã gốc" trong bảng sai lệch. Bản CDC của nhóm là `src/cdc.py`, tự cài theo bài báo. Kết quả: `results/tables/*_reference_cdc*.csv`, `results/configs/reference_cdc.json`.
 
-## Bản Colab
+## Bản Colab và đồng bộ W&B
 
-Giảng viên cho phép dùng Google Colab thay Molab khi tài khoản Molab còn chờ duyệt. Bản `.ipynb` trong `notebooks/colab/` được xuất từ notebook marimo và giữ output của lần chạy gần nhất. Trên Colab, chọn *Runtime → Run all*; ô đầu tiên tự tải repo và cài thư viện. Xuất lại sau khi sửa notebook:
+Giảng viên đã xác nhận cho phép dùng Google Colab thay Molab. Bốn bản `.ipynb` trong `notebooks/colab/` được xuất từ notebook marimo và giữ sẵn toàn bộ output/hình vẽ của lần chạy gần nhất. Trên Colab, chọn *Runtime → Run all*; ô đầu tiên tự tải repo và cài thư viện (riêng `02_orl_faces.ipynb` mất khoảng 4–5 phút ở lần chạy đầu trên Colab do tải 400 ảnh ORL và chạy 20 seed UMAP đơn luồng). Để xuất lại mà không tạo run W&B trùng lặp:
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/export_colab.py 02_orl_faces 04_new_dataset
+$env:WANDB_MODE = "disabled"
+.\.venv\Scripts\python.exe scripts/export_colab.py 01_synthetic 02_orl_faces 03_radius_ablation 04_new_dataset
+```
+
+Khi máy chưa đăng nhập W&B, các run được lưu cục bộ ở `wandb/offline-run-*`. Sau khi đăng nhập (`wandb login`), đồng bộ lên project công khai bằng:
+
+```powershell
+.\.venv\Scripts\python.exe -m wandb sync wandb/offline-run-*
 ```
 
 ## Notebook và kết quả
 
+- **Project W&B công khai (đủ 20 run):** [minh2082006-hcmus/cdc-clustering](https://wandb.ai/minh2082006-hcmus/cdc-clustering) ([bảng tổng hợp 20 run](https://wandb.ai/minh2082006-hcmus/cdc-clustering/table))
+
 | Notebook | Người phụ trách | Colab | W&B |
 |---|---|---|---|
-| [01 — DS1–DS3](notebooks/01_synthetic.py) | TV1 | Chờ công bố | Chờ chạy |
-| [02 — ORL](notebooks/02_orl_faces.py) | TV2 | [Mở trên Colab](https://colab.research.google.com/github/AIVIETNAM-AIO-Heart208/19-Clustering/blob/main/notebooks/colab/02_orl_faces.ipynb) | Chờ đồng bộ |
-| [03 — Ablation bán kính](notebooks/03_radius_ablation.py) | TV1 | Chờ công bố | Chờ chạy |
-| [04 — Palmer Penguins](notebooks/04_new_dataset.py) | TV2 | [Mở trên Colab](https://colab.research.google.com/github/AIVIETNAM-AIO-Heart208/19-Clustering/blob/main/notebooks/colab/04_new_dataset.ipynb) | Chờ đồng bộ |
+| [01 — DS1–DS3](notebooks/01_synthetic.py) | TV1 | [Mở trên Colab](https://colab.research.google.com/github/AIVIETNAM-AIO-Heart208/19-Clustering/blob/main/notebooks/colab/01_synthetic.ipynb) | 12 run: [DS1 CDC](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/j7yyc1ki), [DS2 CDC](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/86wts4bf), [DS3 CDC & Hình 1](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/84prxcrt) |
+| [02 — ORL](notebooks/02_orl_faces.py) | TV2 | [Mở trên Colab](https://colab.research.google.com/github/AIVIETNAM-AIO-Heart208/19-Clustering/blob/main/notebooks/colab/02_orl_faces.ipynb) | 3 run (20 seed): [CDC UMAP](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/1l6nlrcy), [K-means UMAP](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/b77ghrvw), [K-means Gabor](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/93xw8yx2) |
+| [03 — Ablation bán kính](notebooks/03_radius_ablation.py) | TV1 | [Mở trên Colab](https://colab.research.google.com/github/AIVIETNAM-AIO-Heart208/19-Clustering/blob/main/notebooks/colab/03_radius_ablation.ipynb) | 2 run: [CDC chuẩn](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/p7r862k0), [Ablation trung vị](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/gat18yl7) |
+| [04 — Palmer Penguins](notebooks/04_new_dataset.py) | TV2 | [Mở trên Colab](https://colab.research.google.com/github/AIVIETNAM-AIO-Heart208/19-Clustering/blob/main/notebooks/colab/04_new_dataset.ipynb) | 3 run: [K-means](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/vsz21mm7), [CDC mặc định](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/hyckf8jt), [CDC tốt nhất](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/f2pjvfsr) |
 
-Bảng số liệu của từng notebook nằm trong `results/tables/` (ví dụ `orl_summary.csv`, `penguins_results.csv`).
+Bảng số liệu của từng notebook nằm trong `results/tables/` (`synthetic_summary.csv`, `ds2_radius_ablation.csv`, `orl_summary.csv`, `penguins_results.csv`, và các bảng đối chứng `*_reference_cdc*.csv`).
 
-Thêm link project W&B công khai và đặt `Report.pdf` ở gốc repo khi hoàn thành.
+Đặt `Report.pdf` ở gốc repo khi hoàn thành Phase 3.

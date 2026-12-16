@@ -1,0 +1,39 @@
+{
+  "dataset": "DS2",
+  "cdc_params": {
+    "k": 8,
+    "ratio": 0.67
+  },
+  "r_median": 0.8321658488546639,
+  "r_min": 0.30413812651491007,
+  "r_max": 4.320393500596905,
+  "edges_std": 3098,
+  "edges_abl": 2299,
+  "edges_kept": 2045,
+  "edges_added": 254,
+  "edges_removed": 1053,
+  "scores_std": {
+    "ACC": 0.9564270152505446,
+    "NMI": 0.9628901420653146,
+    "ARI": 0.9520189706579069,
+    "n_clusters": 5
+  },
+  "scores_abl": {
+    "ACC": 0.9629629629629629,
+    "NMI": 0.9684467330711463,
+    "ARI": 0.9951693779004412,
+    "n_clusters": 17
+  },
+  "env": {
+    "python": "3.13.9",
+    "os": "Windows-11-10.0.26100-SP0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.10.0",
+    "umap-learn": "0.6.0",
+    "matplotlib": "3.11.2",
+    "marimo": "0.26.1",
+    "wandb": "0.31.3",
+    "git_commit": "638d9fb"
+  }
+}

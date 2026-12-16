@@ -53,7 +53,7 @@ def load_synthetic(name: str, download: bool = True) -> tuple[np.ndarray, np.nda
 
 # --------------------------------------------------------------------------------------
 # ORL: 40 người x 10 ảnh xám 92 x 112. Thiết lập Gabor -> PCA -> UMAP theo
-# docs/handoff-orl.md (đối chiếu từ Toolkit/Face Recognition của tác giả).
+# data/README.md và docs/implementation_spec.md (đối chiếu từ Toolkit/Face Recognition).
 # --------------------------------------------------------------------------------------
 
 # Bản ORL dạng PGM trong repo tác giả, thư mục <người 1..40>/<ảnh 1..10>.pgm.

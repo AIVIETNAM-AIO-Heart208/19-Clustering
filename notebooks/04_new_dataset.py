@@ -224,58 +224,60 @@ def _(mo):
     mo.md(r"""
     ## 5. CDC
 
-    Notebook gọi `cdc(X, k, ratio)` trong `src/cdc.py` do TV1 cài. Hàm trả về mảng nhãn,
-    hoặc một đối tượng có thuộc tính `labels`. Khi `src/cdc.py` chưa có hàm này, ô dưới bỏ qua
-    CDC để notebook vẫn chạy trọn với Run All.
+    Notebook gọi bắt buộc `cdc(X, k=..., ratio=...)` trong `src/cdc.py` do TV1 cài trên 342 mẫu
+    chuẩn hóa (338 vị trí phân biệt sau khi gộp 4 cặp đồng vị trí).
     """)
     return
 
 
 @app.cell
 def _(CDC_DEFAULT_RATIO, RATIO_GRID, X, evaluate, math, mo, np, plt, time, y_true):
-    try:
-        from src.cdc import cdc as _cdc
-    except ImportError:
-        _cdc = None
+    from src.cdc import cdc as _cdc
 
     _n = X.shape[0]
+    _n_unique = int(np.unique(X, axis=0).shape[0])
+    assert _n == 342 and _n_unique == 338, f"Kỳ vọng 342 hàng / 338 vị trí phân biệt, nhận ({_n}, {_n_unique})"
     K_GRID = list(range(math.ceil(_n / 50), math.ceil(_n / 20) + 1))
     CDC_DEFAULT = {"k": K_GRID[len(K_GRID) // 2], "ratio": CDC_DEFAULT_RATIO}
 
     cdc_grid = []
-    cdc_default_labels = None
-    cdc_best = None
-    cdc_fig = None
-    if _cdc is None:
-        cdc_status = mo.md("> **Chưa có hàm `cdc` trong `src/cdc.py`** (phần của TV1). Bỏ qua CDC trong lần chạy này.")
-    else:
-        _labels_by_cfg = {}
-        for _k in K_GRID:
-            for _r in RATIO_GRID:
-                _t0 = time.perf_counter()
-                _res = _cdc(X, k=_k, ratio=_r)
-                _l = np.asarray(getattr(_res, "labels", _res))
-                _labels_by_cfg[(_k, _r)] = _l
-                cdc_grid.append({"k": _k, "ratio": _r, **evaluate(y_true, _l),
-                                 "runtime_s": time.perf_counter() - _t0})
-        cdc_default_labels = _labels_by_cfg[(CDC_DEFAULT["k"], CDC_DEFAULT["ratio"])]
-        _b = max(cdc_grid, key=lambda r: r["ARI"])
-        cdc_best = {"k": _b["k"], "ratio": _b["ratio"], "labels": _labels_by_cfg[(_b["k"], _b["ratio"])]}
+    _labels_by_cfg = {}
+    for _k in K_GRID:
+        for _r in RATIO_GRID:
+            _t0 = time.perf_counter()
+            _res = _cdc(X, k=_k, ratio=_r)
+            _l = np.asarray(getattr(_res, "labels", _res))
+            assert _l.shape == y_true.shape and np.isfinite(_l).all(), f"Nhãn CDC không hợp lệ tại (k={_k}, ratio={_r})"
+            _labels_by_cfg[(_k, _r)] = _l
+            cdc_grid.append({"k": _k, "ratio": _r, **evaluate(y_true, _l),
+                             "runtime_s": time.perf_counter() - _t0})
+    assert len(cdc_grid) == len(K_GRID) * len(RATIO_GRID)
+    cdc_default_labels = _labels_by_cfg[(CDC_DEFAULT["k"], CDC_DEFAULT["ratio"])]
+    _b = max(cdc_grid, key=lambda r: r["ARI"])
+    cdc_best = {"k": _b["k"], "ratio": _b["ratio"], "labels": _labels_by_cfg[(_b["k"], _b["ratio"])]}
 
-        _ari = np.array([[next(r["ARI"] for r in cdc_grid if r["k"] == _k and r["ratio"] == _r)
-                          for _r in RATIO_GRID] for _k in K_GRID])
-        _fig, _ax = plt.subplots(figsize=(6.5, 5))
-        _im = _ax.imshow(_ari, aspect="auto", origin="lower", cmap="viridis", vmin=min(0, _ari.min()), vmax=1)
-        _ax.set_xticks(range(len(RATIO_GRID)), [f"{r:.2f}" for r in RATIO_GRID])
-        _ax.set_yticks(range(len(K_GRID)), K_GRID)
-        _ax.set_xlabel("ratio")
-        _ax.set_ylabel("k")
-        _fig.colorbar(_im, ax=_ax, label="ARI")
-        _ax.set_title("ARI của CDC trên lưới k × ratio")
-        _fig.tight_layout()
-        cdc_fig = _fig
-        cdc_status = mo.md(f"Mặc định `k={CDC_DEFAULT['k']}, ratio={CDC_DEFAULT['ratio']}`; tốt nhất theo ARI "
-                           f"`k={cdc_best['k']}, ratio={cdc_best['ratio']}` (ARI {_b['ARI']:.4f}).")
+    _ari = np.array([[next(r["ARI"] for r in cdc_grid if r["k"] == _k and r["ratio"] == _r)
+                      for _r in RATIO_GRID] for _k in K_GRID])
+    _fig, _ax = plt.subplots(figsize=(6.5, 5))
+    _im = _ax.imshow(_ari, aspect="auto", origin="lower", cmap="viridis", vmin=min(0, _ari.min()), vmax=1)
+    _ax.set_xticks(range(len(RATIO_GRID)), [f"{r:.2f}" for r in RATIO_GRID])
+    _ax.set_yticks(range(len(K_GRID)), K_GRID)
+    _ax.set_xlabel("ratio")
+    _ax.set_ylabel("k")
+    _fig.colorbar(_im, ax=_ax, label="ARI")
+    _ax.set_title("ARI của CDC trên lưới k × ratio")
+    _fig.tight_layout()
+    _root_dir = mo.notebook_dir().parent
+    (_root_dir / "results" / "figures").mkdir(parents=True, exist_ok=True)
+    (_root_dir / "report" / "figures").mkdir(parents=True, exist_ok=True)
+    _fig.savefig(_root_dir / "results" / "figures" / "penguins_cdc_grid.png", dpi=220)
+    _fig.savefig(_root_dir / "report" / "figures" / "penguins_cdc_grid.pdf")
+    cdc_fig = _fig
+    cdc_status = mo.md(
+        f"Kiểm tra đầu vào: **{_n}** hàng, **{_n_unique}** vị trí phân biệt (4 cặp trùng). "
+        f"Mặc định `k={CDC_DEFAULT['k']}, ratio={CDC_DEFAULT['ratio']}`; tốt nhất theo ARI "
+        f"`k={cdc_best['k']}, ratio={cdc_best['ratio']}` (ARI {_b['ARI']:.4f})."
+    )
     cdc_status
     return CDC_DEFAULT, K_GRID, cdc_best, cdc_default_labels, cdc_fig, cdc_grid
 
@@ -344,7 +346,7 @@ def _(
 
 
 @app.cell
-def _(X, matched_labels, methods, np, plt, species_names, y_true):
+def _(X, matched_labels, methods, mo, np, plt, species_names, y_true):
     _panels = [("Nhãn thật (loài)", y_true, None)] + [
         (_n, _l, matched_labels(y_true, _l) == y_true) for _n, _l in methods.items()
     ]
@@ -363,6 +365,11 @@ def _(X, matched_labels, methods, np, plt, species_names, y_true):
     _axes[0][0].set_ylabel("sâu mỏ (chuẩn hóa)")
     _fig.suptitle("Kết quả phân cụm trên Palmer Penguins; dấu x là điểm bị gán khác loài sau khi ghép Hungarian")
     _fig.tight_layout()
+    _root_dir = mo.notebook_dir().parent
+    (_root_dir / "results" / "figures").mkdir(parents=True, exist_ok=True)
+    (_root_dir / "report" / "figures").mkdir(parents=True, exist_ok=True)
+    _fig.savefig(_root_dir / "results" / "figures" / "penguins_clusters.png", dpi=220)
+    _fig.savefig(_root_dir / "report" / "figures" / "penguins_clusters.pdf")
     cluster_fig = _fig
     cluster_fig
     return (cluster_fig,)
@@ -415,6 +422,8 @@ def _(CDC_DEFAULT, KMEANS_N_INIT, SEEDS, X, X_raw, evaluate, mo, np, run_kmeans,
 
 @app.cell
 def _(cdc_grid, csv, kmeans_seed_rows, mo, results, scaling_stats):
+    assert any(k.startswith("CDC") for k in results), "Thiếu kết quả CDC trước khi ghi bảng Penguins."
+    assert len(cdc_grid) > 0, "Bảng lưới CDC rỗng."
     _out = mo.notebook_dir().parent / "results" / "tables"
     _out.mkdir(parents=True, exist_ok=True)
 
@@ -535,23 +544,31 @@ def _(mo):
     mo.md(r"""
     ## 8. Nhận xét
 
-    *Phần CDC cập nhật sau khi có hàm của TV1.*
-
-    - **K-means** cho cùng một kết quả ở cả 20 seed (ARI 0.8259). Mọi lỗi nằm trong vùng
-      chồng lấn: độ chính xác ngoài vùng là 1.0, trong vùng là 0.5. Lỗi tập trung ở
-      Chinstrap, loài ít mẫu nhất và nằm giữa hai loài kia. Xem Bảng 2 và Bảng 3.
+    - **K-means** cho cùng một kết quả ở cả 20 seed (ACC `0.9269`, NMI `0.7389`, ARI `0.8259`,
+      3 cụm). Mọi lỗi nằm trong vùng chồng lấn: độ chính xác ngoài vùng là `1.00`, trong vùng là
+      `0.50`. Lỗi tập trung ở Chinstrap, loài ít mẫu nhất và nằm giữa hai loài kia.
     - **Chuẩn hóa thay đổi đầu vào của CDC.** Với `k = 13`, tập láng giềng trên dữ liệu gốc
-      và dữ liệu chuẩn hóa chỉ trùng trung bình 0.525 (Jaccard). K-means trên dữ liệu gốc có
-      ARI 0.572, sau chuẩn hóa 0.826 (`results/tables/penguins_scaling.csv`). Vì vậy kết quả
+      và dữ liệu chuẩn hóa chỉ trùng trung bình `0.525` (Jaccard). K-means trên dữ liệu gốc có
+      ARI `0.572`, sau chuẩn hóa `0.826` (`results/tables/penguins_scaling.csv`). Vì vậy kết quả
       CDC trên dữ liệu này phải đi kèm phép chuẩn hóa đã dùng.
-    - **Câu hỏi cho CDC**: các con Chinstrap ở rìa chạm sát Adelie hoặc Gentoo. Ở đó điểm
-      biên của hai cụm xen vào nhau, nên luật nối `d ≤ r_i + r_j` có thể không còn chặn được
-      kết nối xuyên cụm.
-      - Cần xem CDC gộp Chinstrap vào loài nào, hay tách thêm cụm nhỏ (so số cụm với 3).
-      - Cần xem độ chính xác trong vùng chồng lấn của CDC khác K-means thế nào.
-      - Cần xem kết quả nhạy với `k` và `ratio` đến đâu (bản đồ ARI).
-    - **Kết luận dự kiến**: CDC có hoạt động tốt ngoài phạm vi tác giả thử nghiệm không, khi
-      các cụm là phân bố tự nhiên chồng lấn nhau chứ không có biên rõ như DS1–DS3.
+    - **Kết quả CDC của nhóm (`src/cdc.py`) trên 342 mẫu (338 vị trí phân biệt):**
+      - **Cấu hình mặc định (`k = 13, ratio = 0.90`):** ACC `0.4474`, NMI `0.0224`, ARI `0.0032`,
+        `2` cụm (gộp gần như toàn bộ `339/342` mẫu vào một cụm lớn; ACC trong vùng chồng lấn `0.34`,
+        ngoài vùng `0.466`), **khớp tuyệt đối** với mã Python công khai của tác giả (`0.4474`,
+        `0.0224`, `0.0032`, `2` cụm).
+      - **Cấu hình tốt nhất theo ARI trên lưới 84 cấu hình (`k = 7, ratio = 0.70`, oracle):**
+        ACC `0.5175`, NMI `0.1594`, ARI `0.0338`, `4` cụm (ACC trong vùng chồng lấn `0.32`, ngoài
+        vùng `0.551`), trung vị ARI trên cả lưới là `0.0000` (số cụm từ `1` đến `4`). So với mã
+        Python tác giả (tốt nhất tại `k = 9, ratio = 0.70`: ARI `0.0796`, `6` cụm; phạm vi `1`–`8`
+        cụm), cài đặt nhóm hợp nhất chặt hơn do lấy đầy đủ thành phần liên thông theo phương trình
+        (4) và gộp 4 cặp tọa độ trùng.
+    - **Kết luận về khả năng tổng quát hóa ngoài phạm vi bài báo:** CDC gần như thất bại trên
+      Palmer Penguins ngay cả khi dò toàn bộ 84 cấu hình có dùng nhãn. Ba loài chim cánh cụt chạm
+      nhau liên tục (50 mẫu = 15% nằm trong vùng chồng lấn); các điểm trong vùng tiếp giáp vẫn có
+      láng giềng bao quanh từ loài kế cận nên nhận DCM thấp (trở thành điểm nội bộ), tạo cầu nối
+      xuyên loài trong đồ thị nội bộ. K-means (được cho trước `K = 3`) ngược lại tách sạch ngoài
+      vùng chồng lấn. Điều này xác nhận rằng giả định "có khoảng trống hướng đủ rõ để hình thành
+      hàng rào biên bao kín cụm" của CDC khó thỏa mãn trên dữ liệu tự nhiên chồng lấn liên tục.
     """)
     return
 
