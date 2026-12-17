@@ -102,8 +102,8 @@ thành 11 cụm.
 \end{table*}
 
 Phân tích bảng tiếp liên từng lớp trên DS2 (459 điểm, 6 lớp) cho thấy rõ hành vi mà độ đo tổng hợp
-che lấp: K-means tách được cặp nối yếu (Lớp~5--6) nhưng cắt đôi cụm vòng (Lớp~2) và gộp một nửa vào
-cụm đảo (Lớp~3); CDP tách được Lớp~5 nhưng cắt Lớp~6 làm hai, không tìm ra cụm thưa 20 điểm
+che lấp: K-means tách được cặp nối yếu (Lớp~5--6) nhưng cắt đôi cả cụm vòng (Lớp~2) lẫn cụm đảo
+(Lớp~3), ghép mỗi nửa vòng với một phần cụm đảo; CDP tách được Lớp~5 nhưng cắt Lớp~6 làm hai, không tìm ra cụm thưa 20 điểm
 (Lớp~4) và gộp cụm thưa cùng cụm đảo vào cụm vòng; DBSCAN (oracle) giữ được năm cụm dày nhưng coi
 toàn bộ 20 điểm của cụm thưa là nhiễu (ARI vẫn đạt $0{,}9949$). CDC của nhóm tách hoàn hảo cặp nối yếu
 (Lớp~5, 6), giữ nguyên vẹn cụm vòng (Lớp~2) và cụm đảo (Lớp~3), và giữ liền mạch toàn bộ 20 điểm
@@ -134,8 +134,8 @@ kiểm chứng nguyên nhân gốc:
         \texttt{DS2.txt} 20 lần (seed~0, \texttt{scripts/run\_reference\_cdc.py --ds2-order}, lưu
         tại \texttt{ds2\_reference\_cdc\_order.csv}), bản Python tác giả chỉ đạt
         $\text{ARI}=1{,}0000$ ở $8/20$ hoán vị (6 cụm), rơi về đúng 5 cụm ($\text{ARI}=0{,}9520$)
-        ở $7/20$ hoán vị, và tách lệch thành 6--8 cụm ở $5/20$ hoán vị còn lại (ARI dao động từ
-        $0{,}7628$ đến $0{,}9565$, trung vị $0{,}9543$). Như vậy, sai lệch xuất phát từ việc bản
+        ở $7/20$ hoán vị, và tách lệch thành 6--8 cụm ở $5/20$ hoán vị còn lại (ARI
+        $0{,}7628$--$0{,}9565$; trung vị trên cả 20 hoán vị là $0{,}9543$). Như vậy, sai lệch xuất phát từ việc bản
         Python tác giả phụ thuộc thứ tự hàng và bỏ qua cạnh giữa hai đỉnh đã gán nhãn (nguyên nhân
         đã kiểm chứng), còn bản cài của nhóm bất biến với hoán vị và tuân thủ
         đúng~\eqref{eq:cdc-edge}.

@@ -1,4 +1,4 @@
-"""Chạy K-means và DBSCAN trên DS1–DS3 (Hình 1) và xuất kết quả để bàn giao cho TV1.
+"""Chạy K-means và DBSCAN trên DS1–DS3 (Hình 1) và xuất kết quả vào ``results/``.
 
 Thiết lập (xem docstring của ``src/baselines.py``):
 

@@ -6,12 +6,12 @@
 
 $X$ của bản đầu là ma trận tọa độ số thực hữu hạn $N\times 2$. Lõi dùng khoảng cách Euclid trên $n$ vị trí phân biệt. Chọn đúng một trong tỷ lệ nội bộ hoặc ngưỡng. Nhãn, DCM và mặt nạ trong/biên được ánh xạ về $N$ hàng theo thứ tự đầu vào. Bán kính theo thứ tự các hàng nội bộ trong đầu vào gốc, kể cả những hàng cùng vị trí. Số thành phần và cạnh, nếu cần thu, được tính trên đồ thị các vị trí nội bộ.
 
-| Công đoạn | Trách nhiệm và giao tiếp |
+| Module | Vai trò và giao diện |
 |---|---|
-| TV1 · CDC | Module cốt lõi chia các bước KNN, DCM, phân vai, bán kính, kết nối, thành phần và gán biên. Giữ bước nối có thể nhận dãy bán kính để notebook 03 gọi biến thể |
-| TV2 · Dữ liệu | Bàn giao $X$, nhãn thật, ID hàng, phép biến đổi, số chiều, seed và quy trình xử lý dữ liệu thiếu. Với ORL ghi đặc trưng Gabor, cấu hình embedding nếu có và nguồn thiết lập |
-| TV2 · Độ đo | Nhận nhãn thật và nhãn dự đoán cùng thứ tự hàng. Kiểm thao tác Hungarian cho số cụm khác số lớp, quy ước NMI và nhãn nhiễu nếu baseline có |
-| Tham số tùy chọn | Ước lượng $k$ và TIN cấp đầu vào cho lõi. Tiền lọc nhiễu, PCA và UMAP nằm trước lõi. DCM nhiều chiều chỉ cần cài theo giao thức đã xác nhận |
+| CDC (`src/cdc.py`) | Module cốt lõi chia các bước KNN, DCM, phân vai, bán kính, kết nối, thành phần và gán biên. Giữ bước nối nhận dãy bán kính tường minh để notebook 03 chạy biến thể cắt bỏ |
+| Dữ liệu (`src/data.py`) | Cung cấp $X$, nhãn thật, ID hàng, phép biến đổi, số chiều, seed và quy trình xử lý dữ liệu thiếu. Với ORL cài bộ lọc Gabor, PCA 80 chiều và cấu hình embedding UMAP 2D |
+| Độ đo (`src/metrics.py`) | Nhận nhãn thật và nhãn dự đoán cùng thứ tự hàng. Cài ACC (Hungarian matching cho số cụm khác số lớp), NMI (`geometric`) và ARI; xử lý nhãn nhiễu của DBSCAN bằng singleton |
+| Tham số tùy chọn | Ước lượng $k$ và TIN cấp đầu vào cho lõi. Tiền lọc nhiễu, PCA và UMAP nằm trước lõi |
 
 ## Quy ước triển khai CDC 2D
 
@@ -81,10 +81,10 @@ Hai quy tắc chia nội bộ có thể sinh mặt nạ khác nhau. Khi cần x�
 
 ## Gắn với bốn thực nghiệm đã chốt
 
-- **Notebook 01, TV1.** Hình 1 so sánh trực quan DS1–DS3. Bảng S7 xác nhận lần lượt ($k$, ratio) = (30, 0.70), (8, 0.67), (11, 0.92). DS1 có 999 hàng, gồm 949 vị trí xuất hiện một lần và 25 vị trí xuất hiện hai lần. Cả 25 cặp có nhãn thật trùng nhau. Cấu hình của nhóm chọn $\lfloor974\times0{,}70\rfloor=681$ vị trí nội bộ và 293 vị trí biên, rồi trả 999 nhãn. Khi so với MATLAB gốc, căn theo từng hàng để đối chiếu mặt nạ, số thành phần, ACC, NMI và ARI. Ghi cách gộp, cách chia và thứ tự phá hòa trước khi diễn giải sai lệch. [Bảng S7][supp] · [Dữ liệu DS1][ds1]
-- **Notebook 03, TV1.** Trên cùng DS2 và cùng mặt nạ, thay từng $r_i$ bằng trung vị của vector bán kính gốc. Chỉ đổi bước tạo cạnh. Bước gán biên y nguyên về quy tắc nhưng nhãn nguồn có thể đổi. Theo dõi số thành phần, cạnh qua vùng cầu và ACC/NMI/ARI. Có thể thấy tăng gộp hoặc tăng vỡ vì bán kính chung vừa nới một số điểm, vừa siết số khác.
-- **Notebook 02, ORL.** Bảng S3 ghi 400 ảnh, 40 lớp và 2240 chiều đặc trưng. Hình 5d báo ACC, NMI và ARI. Script công khai dùng Gabor 5 thang × 8 hướng, bộ lọc $39\times39$, lấy mẫu bước 15 theo hai trục, chuẩn hóa từng cột min–max, truyền 80 thành phần PCA vào UMAP (2 chiều đầu ra, 8 láng giềng, khoảng cách tối thiểu 0,1), rồi gọi CDC 2D với $k=5$, $\rho=0{,}70$. Đây là cấu hình được xác minh của script. TV2 cần xác nhận bản dữ liệu, thứ tự ảnh và nhãn, seed, cách tổng hợp các lần chạy và khả năng khớp chính xác Hình 5d. ARI 0,9202 là mức tốt nhất bài báo nêu. [Bài gốc](../paper/s41467-022-33136-9.pdf) · [Bảng S3][supp] · [Script ORL][orl]
-- **Notebook 04, Palmer Penguins.** Bàn giao giao diện CDC 2D và quy tắc đối chiếu nhãn. Giữ nhãn loài ngoài $X$ và ghi rõ cách chọn cấu hình khi báo cáo kết quả.
+- **Notebook 01 (DS1–DS3).** Hình 1 so sánh trực quan DS1–DS3. Bảng S7 xác nhận lần lượt ($k$, ratio) = (30, 0.70), (8, 0.67), (11, 0.92). DS1 có 999 hàng, gồm 949 vị trí xuất hiện một lần và 25 vị trí xuất hiện hai lần. Cả 25 cặp có nhãn thật trùng nhau. Cấu hình của nhóm chọn $\lfloor974\times0{,}70\rfloor=681$ vị trí nội bộ và 293 vị trí biên, rồi trả 999 nhãn. Khi so với mã gốc, căn theo từng hàng để đối chiếu mặt nạ, số thành phần, ACC, NMI và ARI. Ghi cách gộp, cách chia và thứ tự phá hòa trước khi diễn giải sai lệch. [Bảng S7][supp] · [Dữ liệu DS1][ds1]
+- **Notebook 03 (Ablation bán kính trên DS2).** Trên cùng DS2 và cùng mặt nạ, thay từng $r_i$ bằng trung vị của vectơ bán kính gốc. Chỉ đổi bước tạo cạnh. Bước gán biên y nguyên về quy tắc nhưng nhãn nguồn có thể đổi. Theo dõi số thành phần, cạnh qua vùng cầu và ACC/NMI/ARI. Có thể thấy tăng gộp hoặc tăng vỡ vì bán kính chung vừa nới một số điểm, vừa siết số khác.
+- **Notebook 02 (ORL).** Bảng S3 ghi 400 ảnh, 40 lớp và 2240 chiều đặc trưng. Hình 5d báo ACC, NMI và ARI. Script công khai dùng Gabor 5 thang × 8 hướng, bộ lọc $39\times39$, lấy mẫu bước 15 theo hai trục, chuẩn hóa từng cột min–max, truyền 80 thành phần PCA vào UMAP (2 chiều đầu ra, 8 láng giềng, khoảng cách tối thiểu 0,1), rồi gọi CDC 2D với $k=5$, $\rho=0{,}70$. Chi tiết nguồn ảnh, thứ tự nhãn, 20 seed UMAP và đối chiếu với Hình 5d được ghi trong `data/README.md` và notebook 02. ARI 0,9202 là mức tốt nhất bài báo nêu. [Bài gốc](../paper/s41467-022-33136-9.pdf) · [Bảng S3][supp] · [Script ORL][orl]
+- **Notebook 04 (Palmer Penguins).** Áp dụng trực tiếp CDC 2D trên hai đặc trưng mỏ chuẩn hóa z-score. Giữ nhãn loài ngoài $X$ để đánh giá ACC, NMI, ARI và ghi rõ cách chọn cấu hình (mặc định so với lưới $k \times \rho$) khi báo cáo kết quả.
 
 Thiết kế thay bán kính bằng trung vị được đề xuất sau khi đối chiếu phần Results và các thí nghiệm bổ sung về nhiễu, độ nhạy và ước lượng thích nghi.
 

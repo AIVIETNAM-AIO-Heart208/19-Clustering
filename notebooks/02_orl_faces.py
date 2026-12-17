@@ -140,7 +140,7 @@ def _(mo):
     mo.md(r"""
     ## 2. Kiểm tra độ đo
 
-    Theo checklist: hoán vị mã nhãn của một phân hoạch hoàn hảo thì cả ba độ đo phải bằng
+    Hoán vị mã nhãn của một phân hoạch hoàn hảo thì cả ba độ đo phải bằng
     1. ACC dùng ghép nhãn Hungarian. NMI chuẩn hóa theo trung bình nhân của hai entropy,
     đúng định nghĩa ở Supplementary Note 3.
     """)
@@ -500,7 +500,7 @@ def _(mo):
     mo.md(r"""
     ### Đối chiếu với mã gốc của tác giả
 
-    Theo checklist, bảng sai lệch có cột "số từ mã gốc". Script
+    Theo yêu cầu phân tích sai lệch của đề bài, bảng sai lệch có cột "số từ mã gốc". Script
     `scripts/run_reference_cdc.py` tải hàm `cdc_cluster` trong `Toolkit/Python/cdc.py` của tác giả
     (commit `8569c6a`, kiểm SHA-256), gọi nguyên trạng trên **đúng 20 embedding của notebook này**
     (`k = 5`, `ratio = 0.7`) và lưu `results/tables/orl_reference_cdc.csv`. Notebook chỉ đọc file

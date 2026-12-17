@@ -4,7 +4,7 @@
 https://github.com/ZPGuiGroupWhu/ClusteringDirectionCentrality, commit ``8569c6a``
 (Peng và cộng sự, 2022). Repo không kèm giấy phép, nên nhóm **không chép** mã đó vào repo
 này. Script tải file về ``data/reference/`` (thư mục không được commit), kiểm SHA-256 để
-chắc đúng bản đã đọc, rồi gọi nguyên trạng, không sửa. Theo checklist, mã gốc chỉ dùng để
+chắc đúng bản đã đọc, rồi gọi nguyên trạng, không sửa. Theo quy định của đề bài, mã gốc chỉ dùng để
 chạy đối chiếu; bản CDC của nhóm là ``src/cdc.py`` do TV1 tự cài.
 
 **Đầu vào giống hệt notebook.**
@@ -27,7 +27,7 @@ hàng; cột ``same_as_team_cdc`` so với ``src/cdc.py``),
 Chạy từ gốc repo::
 
     .venv/Scripts/python scripts/run_reference_cdc.py              # ORL và Penguins
-    .venv/Scripts/python scripts/run_reference_cdc.py --synthetic  # DS1–DS3 cho TV1
+    .venv/Scripts/python scripts/run_reference_cdc.py --synthetic  # DS1–DS3
 
 Tùy chọn ``--synthetic`` chạy DS1–DS3 với tham số Supplementary Table 7, ghi
 ``results/tables/synthetic_reference_cdc.csv``, nhãn ``results/labels/<DS>_reference_cdc.csv``
@@ -115,7 +115,7 @@ def run_ds2_order(cdc_cluster, tables: Path) -> None:
 
 
 def run_synthetic(cdc_cluster, tables: Path) -> None:
-    """DS1–DS3 với tham số Supplementary Table 7, để TV1 có số từ mã gốc cho notebook 01.
+    """DS1–DS3 với tham số Supplementary Table 7, lấy số đối chứng từ mã gốc cho notebook 01.
 
     Mã gốc lặp Python trên mọi cặp điểm, nên DS3 (7247 điểm) mất vài phút.
     """

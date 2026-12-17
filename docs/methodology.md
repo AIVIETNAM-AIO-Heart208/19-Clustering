@@ -1,6 +1,6 @@
 # CDC — Phát biểu và phương pháp
 
-Nguồn chính là [Peng và cộng sự, 2022][cdc], Methods trang 9–12. Ký hiệu dưới đây dùng chung cho [phân tích lý thuyết](theoretical_analysis.md), [độ phức tạp](complexity_analysis.md) và [bàn giao](implementation_spec.md).
+Nguồn chính là [Peng và cộng sự, 2022][cdc], Methods trang 9–12. Ký hiệu dưới đây dùng chung cho [phân tích lý thuyết](theoretical_analysis.md), [độ phức tạp](complexity_analysis.md) và [đặc tả triển khai](implementation_spec.md).
 
 ## Bài toán
 
@@ -90,7 +90,7 @@ Với $i\in I$, bán kính theo (3) là $r_i=\min_{j\in B}\delta(x_i,x_j)$. Qu�
 
 ### Gán biên
 
-Với $q\in B$, lấy $j^\star\in\arg\min_{j\in I}\delta(x_q,x_j)$ và đặt $y_q=y_{j^\star}$. Việc gán diễn ra sau khi chốt các thành phần nên điểm biên không thể nối hai cụm. Một điểm ở vùng chồng lấn vẫn phải nhận một nhãn, dù khoảng cách về hai phía gần bằng nhau. Khi khoảng cách hòa, Phase 2 cần quy tắc phá hòa xác định. Bước này giả định có ít nhất một điểm nội bộ.
+Với $q\in B$, lấy $j^\star\in\arg\min_{j\in I}\delta(x_q,x_j)$ và đặt $y_q=y_{j^\star}$. Việc gán diễn ra sau khi chốt các thành phần nên điểm biên không thể nối hai cụm. Một điểm ở vùng chồng lấn vẫn phải nhận một nhãn, dù khoảng cách về hai phía gần bằng nhau. Khi khoảng cách hòa, bản cài đặt dùng quy tắc phá hòa xác định theo thứ tự từ điển tọa độ. Bước này giả định có ít nhất một điểm nội bộ.
 
 ## Giả mã tự viết
 

@@ -140,7 +140,7 @@ def evaluate(y_true, y_pred) -> dict[str, float]:
 
 
 def relative_deviation(ours: float, paper: float) -> tuple[float, str]:
-    """Độ lệch so với số liệu bài báo, theo quy ước trong checklist.
+    """Độ lệch so với số liệu bài báo.
 
     Với số gốc khác 0: ``100 * |ours - paper| / |paper|`` (phần trăm). Với số gốc bằng 0:
     độ lệch tuyệt đối ``|ours - paper|``.

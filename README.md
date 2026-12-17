@@ -9,7 +9,7 @@
 | TV1 | Nguyễn Văn Minh | 24127205 | Cài CDC (`src/cdc.py`) và CDP (`src/cdp.py`) kèm bộ kiểm thử `tests/`; notebook 01 (DS1–DS3) và 03 (ablation bán kính); chạy CDC của nhóm trong notebook 02 và 04; đồng bộ W&B; chương Phương pháp, phê bình kỹ thuật, thực nghiệm DS1–DS3 và ablation; ghép `Report.pdf` |
 | TV2 | Lưu Minh Quân | 24127223 | Tải và tiền xử lý dữ liệu (`src/data.py`), độ đo ACC/NMI/ARI (`src/metrics.py`), K-means và DBSCAN (`src/baselines.py`), ghi W&B (`src/tracking.py`); notebook 02 (ORL) và 04 (Palmer Penguins); đối chiếu mã gốc (`scripts/run_reference_cdc.py`), xuất Colab (`scripts/export_colab.py`); chương Giới thiệu, phê bình bằng chứng và tiền xử lý, thực nghiệm ORL và Penguins; README, nộp bài |
 
-LGC chưa được cài: nhóm không truy cập được toàn văn bài IEEE gốc (`10.1109/TCYB.2017.2695218`) để kiểm công thức, nên cột LGC trong notebook 01 để trống và ghi rõ lý do. Giảng viên đã xác nhận ngày 17/12/2026 rằng nhóm không cần chạy lại các phương pháp đối chứng này. Xem [checklist và lịch bàn giao](PROJECT_CHECKLIST.md).
+LGC chưa được cài: nhóm không truy cập được toàn văn bài IEEE gốc (`10.1109/TCYB.2017.2695218`) để kiểm công thức, nên cột LGC trong notebook 01 để trống và ghi rõ lý do. Giảng viên đã xác nhận ngày 17/12/2026 rằng nhóm không cần chạy lại các phương pháp đối chứng này.
 
 ## Dữ liệu
 
@@ -117,7 +117,7 @@ Tên run theo mẫu `<notebook>/<bộ dữ liệu>/<phương pháp>[/seed<seed>]
 
 | Tên run | ID | Seed | Kết quả trong báo cáo |
 |---|---|---|---|
-| `01_synthetic/DS1/CDC` | [j7yyc1ki](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/j7yyc1ki) | không ngẫu nhiên | Mục IV-A: bảng định lượng DS1–DS3, Hình 5 (tái hiện Hình 1 bài báo) |
+| `01_synthetic/DS1/CDC` | [j7yyc1ki](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/j7yyc1ki) | không ngẫu nhiên | Mục IV-A: bảng định lượng DS1–DS3 |
 | `01_synthetic/DS1/K-means/seed0` | [ivx0x17z](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/ivx0x17z) | 0 | Mục IV-A |
 | `01_synthetic/DS1/CDP` | [068ahmr6](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/068ahmr6) | không ngẫu nhiên | Mục IV-A |
 | `01_synthetic/DS1/DBSCAN` | [4wryns9k](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/4wryns9k) | không ngẫu nhiên | Mục IV-A |
@@ -125,7 +125,7 @@ Tên run theo mẫu `<notebook>/<bộ dữ liệu>/<phương pháp>[/seed<seed>]
 | `01_synthetic/DS2/K-means/seed0` | [f6aoiefb](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/f6aoiefb) | 0 | Mục IV-A |
 | `01_synthetic/DS2/CDP` | [ms8qy03u](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/ms8qy03u) | không ngẫu nhiên | Mục IV-A |
 | `01_synthetic/DS2/DBSCAN` | [acr9pydu](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/acr9pydu) | không ngẫu nhiên | Mục IV-A |
-| `01_synthetic/DS3/CDC` | [84prxcrt](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/84prxcrt) | không ngẫu nhiên | Mục IV-A |
+| `01_synthetic/DS3/CDC` | [84prxcrt](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/84prxcrt) | không ngẫu nhiên | Mục IV-A: đính kèm Hình 5 (tái hiện Hình 1 bài báo) & bảng tổng hợp |
 | `01_synthetic/DS3/K-means/seed0` | [mdzkng9g](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/mdzkng9g) | 0 | Mục IV-A |
 | `01_synthetic/DS3/CDP` | [qthlhuqi](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/qthlhuqi) | không ngẫu nhiên | Mục IV-A |
 | `01_synthetic/DS3/DBSCAN` | [zd51wnq1](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/zd51wnq1) | không ngẫu nhiên | Mục IV-A |
