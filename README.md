@@ -15,11 +15,11 @@ LGC chưa được cài: nhóm không truy cập được toàn văn bài IEEE g
 
 Mọi bộ dữ liệu tự tải về `data/` ở lần chạy đầu; repo không chứa dữ liệu.
 
-| Bộ dữ liệu | Nguồn | Dùng ở |
-|---|---|---|
-| DS1–DS3 | [Toolkit của tác giả CDC](https://github.com/ZPGuiGroupWhu/ClusteringDirectionCentrality), thư mục `Toolkit/Synthetic Data Analysis/SyntheticDatasets/` | Notebook 01, 03 |
-| ORL (400 ảnh khuôn mặt, 40 người) | Bản PGM trong repo tác giả, commit `8569c6a`; bài báo dẫn [Kaggle](https://www.kaggle.com/datasets/jagadeeshkasaraneni/orlfaces) | Notebook 02 |
-| Palmer Penguins | Horst, Hill và Gorman (2020), [repo chính thức](https://github.com/allisonhorst/palmerpenguins) bản `v0.1.0` | Notebook 04 |
+| Bộ dữ liệu | Phiên bản & nguồn | SHA-256 | Dùng ở |
+|---|---|---|---|
+| DS1–DS3 | [Toolkit của tác giả CDC](https://github.com/ZPGuiGroupWhu/ClusteringDirectionCentrality), commit `8569c6a` (`Toolkit/Synthetic Data Analysis/SyntheticDatasets/`) | `DS1.txt`: `37bab62e4cbe69801b5988294a2a4286931ffb08e093f4ea13743f39164c8e33`<br>`DS2.txt`: `fb5b536a09bb9ad5b2435754ac308458e182540559e5c07aaeb204a53398c299`<br>`DS3.txt`: `57ae56761ad8fb357c2a0d77560e2833636e9d53173083cb1b0007ee603ec27d` | Notebook 01, 03 |
+| ORL (400 ảnh khuôn mặt, 40 người) | Bản sao lưu dạng PGM trong repo tác giả, commit `8569c6a` (`Toolkit/Face Recognition/ORL Face/`; bài báo dẫn [Kaggle](https://www.kaggle.com/datasets/jagadeeshkasaraneni/orlfaces)) | Manifest 400 file PGM (`1/1.pgm`…`40/10.pgm`, xem lệnh kiểm trong `data/README.md`): `9fed7f602c04d67fbcd41900d6a708b442c80b930e3e23321589998410e4aa80` | Notebook 02 |
+| Palmer Penguins | Horst, Hill và Gorman (2020), bản `v0.1.0` của [repo chính thức](https://github.com/allisonhorst/palmerpenguins) (`inst/extdata/penguins.csv`) | `penguins.csv`: `f204db2c753b0937caac3cb35258562c14f073e4bbc76be24b4c51ce22767a93` | Notebook 04 |
 
 Phép biến đổi, xử lý giá trị thiếu và quy ước độ đo: [data/README.md](data/README.md).
 
@@ -93,18 +93,43 @@ Khi máy chưa đăng nhập W&B, các run được lưu cục bộ ở `wandb/o
 
 - **Project W&B công khai (đủ 20 run):** [minh2082006-hcmus/cdc-clustering](https://wandb.ai/minh2082006-hcmus/cdc-clustering) ([bảng tổng hợp 20 run](https://wandb.ai/minh2082006-hcmus/cdc-clustering/table))
 
-| Notebook | Người phụ trách | Colab | W&B |
+| Notebook | Người phụ trách | Colab | Số run W&B |
 |---|---|---|---|
-| [01 — DS1–DS3](notebooks/01_synthetic.py) | TV1 | [Mở trên Colab](https://colab.research.google.com/github/AIVIETNAM-AIO-Heart208/19-Clustering/blob/main/notebooks/colab/01_synthetic.ipynb) | 12 run: [DS1 CDC](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/j7yyc1ki), [DS2 CDC](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/86wts4bf), [DS3 CDC & Hình 1](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/84prxcrt) |
-| [02 — ORL](notebooks/02_orl_faces.py) | TV2 | [Mở trên Colab](https://colab.research.google.com/github/AIVIETNAM-AIO-Heart208/19-Clustering/blob/main/notebooks/colab/02_orl_faces.ipynb) | 3 run (20 seed): [CDC UMAP](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/1l6nlrcy), [K-means UMAP](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/b77ghrvw), [K-means Gabor](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/93xw8yx2) |
-| [03 — Ablation bán kính](notebooks/03_radius_ablation.py) | TV1 | [Mở trên Colab](https://colab.research.google.com/github/AIVIETNAM-AIO-Heart208/19-Clustering/blob/main/notebooks/colab/03_radius_ablation.ipynb) | 2 run: [CDC chuẩn](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/p7r862k0), [Ablation trung vị](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/gat18yl7) |
-| [04 — Palmer Penguins](notebooks/04_new_dataset.py) | TV2 | [Mở trên Colab](https://colab.research.google.com/github/AIVIETNAM-AIO-Heart208/19-Clustering/blob/main/notebooks/colab/04_new_dataset.ipynb) | 3 run: [K-means](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/vsz21mm7), [CDC mặc định](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/hyckf8jt), [CDC tốt nhất](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/f2pjvfsr) |
+| [01 — DS1–DS3](notebooks/01_synthetic.py) | TV1 | [Mở trên Colab](https://colab.research.google.com/github/AIVIETNAM-AIO-Heart208/19-Clustering/blob/main/notebooks/colab/01_synthetic.ipynb) | 12 run (DS1–DS3 × CDC, CDP, K-means, DBSCAN) |
+| [02 — ORL](notebooks/02_orl_faces.py) | TV2 | [Mở trên Colab](https://colab.research.google.com/github/AIVIETNAM-AIO-Heart208/19-Clustering/blob/main/notebooks/colab/02_orl_faces.ipynb) | 3 run (20 seed: CDC UMAP, K-means UMAP, K-means Gabor) |
+| [03 — Ablation bán kính](notebooks/03_radius_ablation.py) | TV1 | [Mở trên Colab](https://colab.research.google.com/github/AIVIETNAM-AIO-Heart208/19-Clustering/blob/main/notebooks/colab/03_radius_ablation.ipynb) | 2 run (CDC chuẩn, Ablation bán kính trung vị) |
+| [04 — Palmer Penguins](notebooks/04_new_dataset.py) | TV2 | [Mở trên Colab](https://colab.research.google.com/github/AIVIETNAM-AIO-Heart208/19-Clustering/blob/main/notebooks/colab/04_new_dataset.ipynb) | 3 run (K-means, CDC mặc định, CDC tốt nhất theo ARI) |
+
+### Danh sách đầy đủ 20/20 run trên Weights & Biases
+
+| Notebook | Tên run trên W&B | Link W&B |
+|---|---|---|
+| `01_synthetic.py` | `01_synthetic/DS1/CDC` | [j7yyc1ki](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/j7yyc1ki) |
+| `01_synthetic.py` | `01_synthetic/DS1/CDP` | [068ahmr6](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/068ahmr6) |
+| `01_synthetic.py` | `01_synthetic/DS1/K-means/seed0` | [ivx0x17z](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/ivx0x17z) |
+| `01_synthetic.py` | `01_synthetic/DS1/DBSCAN` | [4wryns9k](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/4wryns9k) |
+| `01_synthetic.py` | `01_synthetic/DS2/CDC` | [86wts4bf](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/86wts4bf) |
+| `01_synthetic.py` | `01_synthetic/DS2/CDP` | [ms8qy03u](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/ms8qy03u) |
+| `01_synthetic.py` | `01_synthetic/DS2/K-means/seed0` | [f6aoiefb](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/f6aoiefb) |
+| `01_synthetic.py` | `01_synthetic/DS2/DBSCAN` | [acr9pydu](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/acr9pydu) |
+| `01_synthetic.py` | `01_synthetic/DS3/CDC` | [84prxcrt](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/84prxcrt) |
+| `01_synthetic.py` | `01_synthetic/DS3/CDP` | [qthlhuqi](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/qthlhuqi) |
+| `01_synthetic.py` | `01_synthetic/DS3/K-means/seed0` | [mdzkng9g](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/mdzkng9g) |
+| `01_synthetic.py` | `01_synthetic/DS3/DBSCAN` | [zd51wnq1](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/zd51wnq1) |
+| `02_orl_faces.py` | `02_orl_faces/ORL/CDC (UMAP 2D)` | [1l6nlrcy](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/1l6nlrcy) |
+| `02_orl_faces.py` | `02_orl_faces/ORL/K-means (UMAP 2D)` | [b77ghrvw](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/b77ghrvw) |
+| `02_orl_faces.py` | `02_orl_faces/ORL/K-means (Gabor)` | [93xw8yx2](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/93xw8yx2) |
+| `03_radius_ablation.py` | `03_radius_ablation/DS2/CDC-standard` | [p7r862k0](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/p7r862k0) |
+| `03_radius_ablation.py` | `03_radius_ablation/DS2/CDC-median-radius` | [gat18yl7](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/gat18yl7) |
+| `04_new_dataset.py` | `04_new_dataset/PalmerPenguins/K-means/seed0` | [vsz21mm7](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/vsz21mm7) |
+| `04_new_dataset.py` | `04_new_dataset/PalmerPenguins/CDC-default` | [hyckf8jt](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/hyckf8jt) |
+| `04_new_dataset.py` | `04_new_dataset/PalmerPenguins/CDC-best-ARI` | [f2pjvfsr](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/f2pjvfsr) |
 
 Bảng số liệu của từng notebook nằm trong `results/tables/` (`synthetic_summary.csv`, `ds2_radius_ablation.csv`, `ds2_radius_quantiles.csv`, `orl_summary.csv`, `penguins_results.csv`, và các bảng đối chứng `*_reference_cdc*.csv`).
 
 ## Báo cáo
 
-- **Báo cáo hoàn chỉnh (IEEE conference, 14 trang — 13,1 trang nội dung chính + 12 tài liệu tham khảo):** [Report.pdf](Report.pdf)
+- **Báo cáo hoàn chỉnh (IEEE conference, 14 trang — 13,3 trang nội dung chính + 13 tài liệu tham khảo):** [Report.pdf](Report.pdf)
 - **Mã nguồn LaTeX:** [report/main.tex](report/main.tex) ghép Chương 1–5 trong `report/sections/` và `report/references.bib`. Biên dịch lại từ thư mục `report/` bằng XeLaTeX + BibTeX:
 
 ```powershell
