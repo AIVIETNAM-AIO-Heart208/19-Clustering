@@ -25,8 +25,9 @@ def _():
         - **LGC** (Wang và cộng sự, *IEEE Trans. Cybernetics*, 2018; DOI `10.1109/TCYB.2017.2695218`):
           nhóm không truy cập được toàn văn IEEE và mã đủ chi tiết để xác minh công thức chuẩn hóa
           lực tổng hợp cục bộ (LRF), biểu thức chính xác của `CE`/`CO`, ngưỡng chia điểm và quy tắc
-          nối có suy giảm (*damping* / *Communication with Local Agents*). Do đó nhóm **để trống**
-          cột LGC thay vì gắn tên LGC cho một thuật toán phỏng đoán.
+          nối có suy giảm (*damping*). Do đó nhóm **để trống** cột LGC thay vì gắn tên LGC cho một
+          thuật toán phỏng đoán; giảng viên đã xác nhận ngày 17/12/2026 nhóm không cần chạy lại
+          phương pháp đối chứng này.
         - **Đối chiếu mã tác giả:** cột "số từ mã gốc" đọc từ `results/tables/synthetic_reference_cdc.csv`
           và `results/labels/DS*_reference_cdc.csv` (sinh bởi `scripts/run_reference_cdc.py` gọi nguyên
           trạng `Toolkit/Python/cdc.py` ở commit `8569c6a`), tách biệt hoàn toàn khỏi đường chạy của nhóm.
@@ -560,6 +561,7 @@ def _(
             _rval = float(_ref[_m])
             _oval = float(_ours[_m])
             _diff = _oval - _rval
+            _rel_pct = 100.0 * abs(_diff) / abs(_rval) if _rval != 0 else abs(_diff)
             cdc_vs_ref_rows.append(
                 {
                     "dataset": _name,
@@ -568,6 +570,7 @@ def _(
                     "author_python": round(_rval, 4),
                     "ours_cdc": round(_oval, 4),
                     "diff_vs_author": round(_diff, 4),
+                    "rel_dev_pct": f"{_rel_pct:.2f}%",
                     "clusters_author": int(_ref["n_clusters"]),
                     "clusters_ours": int(_ours["n_clusters"]),
                 }
@@ -622,6 +625,23 @@ def _(
     _cl_loop[_br] = assign_boundary_points(_X2[_br], _X2[_ir], _cl_loop[_ir])
     _sc_factor_b = evaluate(_y2, _cl_loop)
 
+    _order_path = ROOT / "results" / "tables" / "ds2_reference_cdc_order.csv"
+    _order_txt = ""
+    if _order_path.exists():
+        with open(_order_path, encoding="utf-8") as _fh:
+            _orows = list(csv.DictReader(_fh))
+        _o_aris = np.array([float(r["ARI"]) for r in _orows])
+        _n_perf = int(np.sum(np.isclose(_o_aris, 1.0, atol=1e-9)))
+        _n_five = int(np.sum(np.isclose(_o_aris, 0.9520189706579069, atol=1e-4)))
+        _n_other = len(_orows) - _n_perf - _n_five
+        _order_txt = (
+            f" Hơn nữa, thử nghiệm 20 hoán vị thứ tự hàng DS2 (`seed = 0`, lưu tại "
+            f"`results/tables/ds2_reference_cdc_order.csv` qua `scripts/run_reference_cdc.py --ds2-order`) "
+            f"cho thấy mã Python tác giả chỉ đạt `ARI = 1.0000` ở **{_n_perf}/20** hoán vị, rơi về "
+            f"5 cụm (`ARI = 0.9520`) ở **{_n_five}/20** hoán vị và tách lệch 6–8 cụm ở **{_n_other}/20** "
+            f"hoán vị (ARI dao động `{_o_aris.min():.4f}`–`{_o_aris.max():.4f}`, trung vị `{np.median(_o_aris):.4f}`)."
+        )
+
     _edge_text = "\n".join(
         f"- Cạnh nội bộ `({u}, {v})` nối lớp {cu}–{cv}: `d = {d:.4f} ≤ r_u + r_v = {ru:.4f} + {rv:.4f} = {ru + rv:.4f}`"
         for u, v, cu, cv, d, ru, rv in _cross2
@@ -637,7 +657,7 @@ def _(
         + "2. **DS2 (`ACC = 0.9564, NMI = 0.9629, ARI = 0.9520`, 5 cụm vs mã Python tác giả `1.0000`, 6 cụm):** "
         + f"Dưới đúng điều kiện phương trình (4) ($d \\le r_i + r_j$, thành phần liên thông bất biến hoán vị), có đúng **{len(_cross2)} cạnh xuyên cụm** giữa cụm thưa (Lớp 4, bán kính tới 4.32) và cụm dày kế cận (Lớp 1):\n{_edge_text}\n"
         + f"Cô lập nhân tố kiểm chứng được: (i) đổi ngưỡng cắt sang 308 điểm nội bộ như Python tác giả nhưng giữ thành phần liên thông đúng vẫn cho **{_sc_factor_a['n_clusters']} cụm, ARI = {_sc_factor_a['ARI']:.4f}**; "
-        + f"(ii) giữ nguyên 307 điểm nội bộ và bán kính của nhóm nhưng thay bước nối bằng vòng lặp theo thứ tự hàng chỉ mở rộng đỉnh chưa có nhãn (`if cluster[i] == 0`) cho đúng **{_sc_factor_b['n_clusters']} cụm, ARI = {_sc_factor_b['ARI']:.4f}**. "
+        + f"(ii) giữ nguyên 307 điểm nội bộ và bán kính của nhóm nhưng thay bước nối bằng vòng lặp theo thứ tự hàng chỉ mở rộng đỉnh chưa có nhãn (`if cluster[i] == 0`) cho đúng **{_sc_factor_b['n_clusters']} cụm, ARI = {_sc_factor_b['ARI']:.4f}**.{_order_txt} "
         + "Như vậy, bản Python tác giả tách được Lớp 4 khỏi Lớp 1 trên thứ tự gốc của `DS2.txt` là do vòng lặp bỏ sót cạnh giữa hai đỉnh đã được gán nhãn từ trước (phụ thuộc thứ tự hàng), không phải vì phương trình (4) không có cạnh.\n"
         + "3. **DS3 (`ACC = NMI = ARI = 1.0000`, 7 cụm):** Khớp tuyệt đối giữa bản nhóm và mã gốc."
     )

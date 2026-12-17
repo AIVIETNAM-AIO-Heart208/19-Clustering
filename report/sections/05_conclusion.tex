@@ -30,8 +30,8 @@ nhóm rút ra bốn bài học chuyên môn cốt lõi:
         báo cáo) và đối chiếu có kiểm soát với mã Python công khai của tác
         giả~\cite{peng2022toolkit} giúp nhóm phát hiện hai khác biệt mang tính hệ thống: xử lý
         điểm trùng tọa độ (DS1 có 25 cặp trùng làm mã Python gốc tách thừa thành 11 cụm) và vòng
-        lặp kết nối phụ thuộc thứ tự hàng trong mã gốc (chỉ đạt $\text{ARI}=1{,}0000$ trên $9/20$
-        hoán vị ngẫu nhiên của DS2). Bài học rút ra là chỉ khi cô lập từng bước (gộp trùng, ngưỡng
+        lặp kết nối phụ thuộc thứ tự hàng trong mã gốc (chỉ đạt $\text{ARI}=1{,}0000$ trên $8/20$
+        hoán vị ngẫu nhiên của DS2, seed~0). Bài học rút ra là chỉ khi cô lập từng bước (gộp trùng, ngưỡng
         cắt, quy tắc nối, gán biên) mới giải thích được nguyên nhân sai lệch một cách có căn cứ.
   \item \textbf{Vai trò quyết định của tiền xử lý và phép nhúng trong đánh giá công bằng.} Trên
         ORL, chạy K-means trên cùng không gian UMAP 2D tăng ARI từ $0{,}607$ (Gabor) lên $0{,}812$,
@@ -63,7 +63,7 @@ Trong suốt đồ án, nhóm gặp năm khó khăn thực tế và đã xử l�
   \item \textbf{Rào cản tiếp cận toàn văn tham chiếu:} nhóm không truy cập được toàn văn IEEE của
         LGC~\cite{wang2018lgc} (\texttt{10.1109/TCYB.2017.2695218}) để xác minh chính xác công thức
         LRF/CE/CO và quy tắc nối có suy giảm, nên chọn để trống cột LGC thay vì tự cài một biến thể
-        phỏng đoán.
+        phỏng đoán (đã được giảng viên xác nhận không cần chạy lại ngày 17/12/2026).
 \end{itemize}
 
 \subsection{Hướng phát triển tiếp theo}

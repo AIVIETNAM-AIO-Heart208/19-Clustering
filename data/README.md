@@ -4,25 +4,13 @@ Các hàm trong `src/data.py` tự tải dữ liệu về thư mục này khi ch
 
 ## Nguồn và kiểm toàn vẹn (SHA-256)
 
-| Bộ dữ liệu | Phiên bản & nguồn | SHA-256 | Hàm |
-|---|---|---|---|
-| DS1–DS3 | [Toolkit của tác giả CDC](https://github.com/ZPGuiGroupWhu/ClusteringDirectionCentrality), commit `8569c6a` (`8569c6ad6b60a74bc471701030301e3619c1a3b3`), `Toolkit/Synthetic Data Analysis/SyntheticDatasets/` | `DS1.txt`: `37bab62e4cbe69801b5988294a2a4286931ffb08e093f4ea13743f39164c8e33`<br>`DS2.txt`: `fb5b536a09bb9ad5b2435754ac308458e182540559e5c07aaeb204a53398c299`<br>`DS3.txt`: `57ae56761ad8fb357c2a0d77560e2833636e9d53173083cb1b0007ee603ec27d` | `load_synthetic(name)` |
-| ORL | Bản sao lưu dạng PGM trong repo tác giả ở commit `8569c6a` (`Toolkit/Face Recognition/ORL Face/<người>/<ảnh>.pgm`, 400 ảnh 92 × 112, ~5 MB; bài báo dẫn [Kaggle](https://www.kaggle.com/datasets/jagadeeshkasaraneni/orlfaces)) | Manifest 400 ảnh (`1/1.pgm`…`40/10.pgm`): `9fed7f602c04d67fbcd41900d6a708b442c80b930e3e23321589998410e4aa80` | `load_orl()` |
-| Palmer Penguins | Horst, Hill và Gorman (2020), bản `v0.1.0` của [repo chính thức](https://github.com/allisonhorst/palmerpenguins), file `inst/extdata/penguins.csv` ([trang dữ liệu](https://allisonhorst.github.io/palmerpenguins/)) | `penguins.csv`: `f204db2c753b0937caac3cb35258562c14f073e4bbc76be24b4c51ce22767a93` | `load_penguins()` |
+| Bộ dữ liệu | Nguồn | Hàm |
+|---|---|---|
+| DS1–DS3 | [Toolkit của tác giả CDC](https://github.com/ZPGuiGroupWhu/ClusteringDirectionCentrality), commit `8569c6a`, `Toolkit/Synthetic Data Analysis/SyntheticDatasets/` | `load_synthetic(name)` |
+| ORL | Bài báo dẫn [Kaggle](https://www.kaggle.com/datasets/jagadeeshkasaraneni/orlfaces). Nhóm dùng bản PGM trong repo tác giả ở commit `8569c6a`, `Toolkit/Face Recognition/ORL Face/<người>/<ảnh>.pgm` (400 ảnh 92 × 112, khoảng 5 MB) | `load_orl()` |
+| Palmer Penguins | Horst, Hill và Gorman (2020), bản `v0.1.0` của [repo chính thức](https://github.com/allisonhorst/palmerpenguins), file `inst/extdata/penguins.csv` ([trang dữ liệu](https://allisonhorst.github.io/palmerpenguins/)) | `load_penguins()` |
 
-Cách kiểm lại manifest SHA-256 của 400 ảnh ORL (tính `sha256` trên chuỗi các dòng `"<sha256_file>  <người>/<ảnh>.pgm\n"` theo thứ tự `người = 1..40`, `ảnh = 1..10`):
-
-```powershell
-@'
-import hashlib, pathlib
-h = hashlib.sha256()
-for p in range(1, 41):
-    for i in range(1, 11):
-        fh = hashlib.sha256(pathlib.Path(f"data/orl/{p}/{i}.pgm").read_bytes()).hexdigest()
-        h.update(f"{fh}  {p}/{i}.pgm\n".encode())
-print(h.hexdigest())
-'@ | .\.venv\Scripts\python.exe -
-```
+SHA-256 của từng file (3 bộ tổng hợp, `penguins.csv` và 400 ảnh ORL) nằm trong [SHA256SUMS](SHA256SUMS). Kiểm bằng `python scripts/verify_data.py` từ thư mục gốc repo, hoặc `sha256sum -c data/SHA256SUMS` trên Git Bash.
 
 ## Đầu vào cho các thuật toán
 

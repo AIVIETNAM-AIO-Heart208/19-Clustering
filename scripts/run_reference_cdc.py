@@ -30,7 +30,9 @@ Chạy từ gốc repo::
     .venv/Scripts/python scripts/run_reference_cdc.py --synthetic  # DS1–DS3 cho TV1
 
 Tùy chọn ``--synthetic`` chạy DS1–DS3 với tham số Supplementary Table 7, ghi
-``results/tables/synthetic_reference_cdc.csv`` và nhãn ``results/labels/<DS>_reference_cdc.csv``.
+``results/tables/synthetic_reference_cdc.csv``, nhãn ``results/labels/<DS>_reference_cdc.csv``
+và phép thử 20 hoán vị thứ tự hàng trên DS2 (seed 0) tại ``results/tables/ds2_reference_cdc_order.csv``.
+Tùy chọn ``--ds2-order`` chỉ chạy riêng phép thử 20 hoán vị trên DS2.
 """
 
 from __future__ import annotations
@@ -93,6 +95,25 @@ def write_csv(path: Path, rows: list[dict]) -> None:
 SYNTHETIC_PARAMS = {"DS1": (30, 0.70), "DS2": (8, 0.67), "DS3": (11, 0.92)}  # Supplementary Table 7
 
 
+def run_ds2_order(cdc_cluster, tables: Path) -> None:
+    """Chạy 20 hoán vị thứ tự hàng của DS2 (seed cố định) để đo phụ thuộc thứ tự của mã gốc."""
+    from src.data import load_synthetic
+
+    X, y = load_synthetic("DS2")
+    k, r = SYNTHETIC_PARAMS["DS2"]
+    rng = np.random.default_rng(PERMUTATION_SEED)
+    perm_rows = []
+    for t in range(N_PERMUTATIONS):
+        perm = rng.permutation(X.shape[0])
+        back = np.argsort(perm)
+        labels = cdc_cluster(X[perm], k_num=k, ratio=r)[back]
+        perm_rows.append({"permutation": t, "k_num": k, "ratio": r, **evaluate(y, labels)})
+    write_csv(tables / "ds2_reference_cdc_order.csv", perm_rows)
+    aris = np.array([row["ARI"] for row in perm_rows])
+    print("DS2 order test (seed", PERMUTATION_SEED, ") ARI min/median/max:",
+          round(float(aris.min()), 4), round(float(np.median(aris)), 4), round(float(aris.max()), 4))
+
+
 def run_synthetic(cdc_cluster, tables: Path) -> None:
     """DS1–DS3 với tham số Supplementary Table 7, để TV1 có số từ mã gốc cho notebook 01.
 
@@ -112,12 +133,16 @@ def run_synthetic(cdc_cluster, tables: Path) -> None:
         np.savetxt(labels_dir / f"{name}_reference_cdc.csv", labels.astype(int), fmt="%d")
         print(rows[-1])
     write_csv(tables / "synthetic_reference_cdc.csv", rows)
+    run_ds2_order(cdc_cluster, tables)
 
 
 def main() -> None:
     cdc_cluster = load_author_cdc()
     tables = ROOT / "results" / "tables"
     tables.mkdir(parents=True, exist_ok=True)
+    if "--ds2-order" in sys.argv:
+        run_ds2_order(cdc_cluster, tables)
+        return
     if "--synthetic" in sys.argv:
         run_synthetic(cdc_cluster, tables)
         return

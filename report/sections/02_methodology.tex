@@ -22,7 +22,7 @@ $\tau, \rho$ & Ngưỡng DCM trực tiếp ($\tau$) và tỉ lệ điểm nội 
 $I, B, m, b$ & Tập chỉ số điểm nội bộ ($m = |I|$) và điểm biên ($b = |B|$, $m + b = n$) \\
 $r_i, G, E_G, e$ & Bán kính với tới của $i \in I$; đồ thị nội bộ $G=(I, E_G)$ và số cạnh $e = |E_G|$ \\
 $v_{i,h}, S_d, f_i$ & Độ đo phẳng đơn hình thứ $h$ trên bao lồi ($h = 1,\ldots,f_i$) và diện tích mặt cầu đơn vị $S_d$ \\
-$V, F, C, \widehat{b}$ & Số đỉnh, số tam giác giữ lại, số thành phần và số biên ước lượng trong lưới TIN 2D \\
+$V, F, E_T, C, \widehat{b}$ & Số đỉnh, số tam giác giữ lại, số cạnh, số thành phần và số biên ước lượng trong lưới TIN 2D \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -91,6 +91,13 @@ Bảng~\ref{tab:cdc-pseudocode} tóm tắt giả mã quy trình CDC~2D mà nhóm
 \end{tabular}
 \end{table}
 
+\subsection{Tính chất lý thuyết và bất biến}
+\textbf{Cực trị của DCM~2D.} Đặt $a_t = a_{i,t} \ge 0$ với $\sum_{t=1}^k a_t = 2\pi$. Khai triển $W_i = \frac{1}{k}\sum_{t=1}^k a_t^2 - 4\pi^2/k^2$ cho thấy $W_i \ge 0$ theo bất đẳng thức Cauchy--Schwarz, đạt $0$ khi mọi khoảng góc bằng $2\pi/k$. Mặt khác, vì $(\sum_t a_t)^2 = \sum_t a_t^2 + 2\sum_{t<s} a_t a_s$, ta có $\sum_t a_t^2 \le 4\pi^2$, đạt dấu bằng khi một khoảng bằng $2\pi$ và $k-1$ khoảng còn lại bằng $0$. Do đó $W_i \le 4\pi^2(k-1)/k^2$, và chia cho cận trên này đưa $D_i$ về $[0, 1]$ trong~\eqref{eq:cdc-dcm}. Trên miền khoảng góc dương nghiêm ngặt, cận trên $1$ là cận trên đúng (\emph{supremum}).
+
+\textbf{Tính bất biến hình học và hoán vị.} Vì~\eqref{eq:cdc-dcm} chỉ phụ thuộc thứ tự vòng của các hướng đơn vị quanh $x_i$, trong số học chính xác DCM~2D bất biến dưới \emph{tịnh tiến}, \emph{quay} và \emph{co giãn đồng nhất dương} (nếu không làm đổi tập KNN tại các điểm hòa khoảng cách); các phép biến đổi này cũng giữ nguyên điều kiện cạnh~\eqref{eq:cdc-edge} vì $\delta$ và $r_i$ nhân cùng hệ số. Ngược lại, \emph{co giãn khác hệ số theo từng trục} (như chuẩn hóa z-score khi các biến khác phương sai) làm biến dạng cả góc lẫn tập KNN. Ngoài ra, nhờ gộp vị trí trùng và phá hòa theo thứ tự từ điển tọa độ, toàn bộ quy trình CDC~2D của nhóm bất biến với \emph{hoán vị thứ tự hàng}.
+
+\textbf{Điều kiện hình học của hàng rào biên.} Nếu trên đoạn thẳng $[x_i, x_j]$ nối hai điểm nội bộ tồn tại một điểm biên quan sát $q \in B$, bất đẳng thức tam giác và~\eqref{eq:cdc-radius} cho $r_i + r_j \le \delta(x_i, q) + \delta(q, x_j) = \delta(x_i, x_j)$. Khi ít nhất một bất đẳng thức nghiêm ngặt, cạnh $\{i, j\}$ bị loại khỏi $E_G$; nếu cả hai cùng đạt bằng thì~\eqref{eq:cdc-edge} vẫn giữ cạnh. Vì vậy, điều kiện đủ để hai cụm tách rời là mọi cặp nội bộ khác cụm thỏa $\delta(x_i, x_j) > r_i + r_j$ và đồ thị con nội bộ của từng cụm liên thông.
+
 \subsection{Nhiều chiều, tham số và chi phí}
 Với $d\ge3$, chuẩn hóa các hiệu tọa độ lên mặt cầu đơn vị. Qhull \cite{barber1996quickhull} dựng bao lồi (convex hull) của các hướng đơn vị. Mỗi mặt sau khi tam giác hóa là một đơn hình (\emph{simplex}) chiều $d-1$. Với mặt $h$ tại điểm $i$, gọi $A_{i,h}$ là ma trận $d-1$ vectơ cạnh cùng gốc và $f_i$ là số mặt. Độ đo phẳng $v_{i,h}$ và điểm số là
 \begin{align}
@@ -101,7 +108,26 @@ D_i&=\frac{f_i\sum_{h=1}^{f_i}(v_{i,h}-\bar v_i)^2}
 \end{align}
 Trong đó $\bar v_i$ là trung bình các $v_{i,h}$ và $S_d=2\pi^{d/2}/\Gamma(d/2)$ là diện tích mặt cầu đơn vị. Công thức~\eqref{eq:cdc-hull} viết gọn phép bù đều ở (21) của \cite{peng2022cdc}, vì hiệu chỉnh triệt tiêu khi trừ trung bình. Phương trình (19) của bài báo in cả $\Gamma(d-1)=(d-2)!$ và $(d-1)!$. Độ đo đơn hình chiều $d-1$ dùng mẫu số $(d-1)!=\Gamma(d)$. Phân tích thành phần chính (PCA) và UMAP \cite{mcinnes2018umap}, phương pháp dựa trên lân cận, có thể giảm số chiều đầu vào.
 
-Tác giả đề xuất khoảng $k$ theo kích thước mẫu và ngưỡng 2D dựa trên mạng Delaunay. Sau khi lọc tam giác xuyên cụm theo quan hệ KNN, ước lượng số điểm biên là $\widehat b=2V-F-2C$, với $V$ đỉnh, $F$ tam giác giữ lại và $C$ miền liên thông không lỗ trong mô hình lý tưởng. Chọn ngưỡng từ đuôi trên của thứ hạng DCM.
+\textbf{Chọn $k$ và ước lượng ngưỡng 2D từ lưới TIN.} Phương trình~(9) của bài báo đề xuất dải ứng viên $k$ theo kích thước mẫu $n$:
+\begin{equation}
+k \in \begin{cases}
+[\lceil n/50\rceil,\;\lceil n/20\rceil], & 100 \le n \le 1000,\\
+[\lceil \log_2 n + 10\rceil,\;5\lceil \log_2 n\rceil], & n \ge 1000.
+\end{cases}
+\label{eq:cdc-k-range}
+\end{equation}
+Để ước lượng số điểm biên trong 2D (phương trình~(10)--(15) của bài báo), tác giả dựng lưới tam giác bất quy tắc (\emph{Triangulated Irregular Network}, TIN) bằng tam giác hóa Delaunay trên $V=n$ đỉnh. Với một thành phần liên thông không lỗ có $F$ tam giác, $E_T$ cạnh và $b$ cạnh biên, phép đếm cạnh theo mặt cho $3F = 2E_T - b$ và công thức Euler phẳng cho $V + F - E_T = 1$; khử $E_T$ và cộng qua $C$ thành phần liên thông dẫn đến
+\begin{equation}
+\widehat{b} = 2V - F - 2C.
+\label{eq:cdc-tin-euler}
+\end{equation}
+Trước khi áp dụng~\eqref{eq:cdc-tin-euler}, mỗi tam giác $(v_1, v_2, v_3)$ của lưới Delaunay được kiểm tra theo quy tắc lọc tam giác xuyên cụm ở phương trình~(16)--(17) của bài báo:
+\begin{equation}
+\sum_{\substack{a,c \in \{1,2,3\}\\ a \ne c}} \sigma(v_a, v_c) < 3, \qquad
+\sigma(v_a, v_c) = \begin{cases} 1, & v_c \in N_{v_a},\\ 0, & v_c \notin N_{v_a}. \end{cases}
+\label{eq:cdc-tin-filter}
+\end{equation}
+Các tam giác thỏa~\eqref{eq:cdc-tin-filter} bị loại vì thiếu liên kết KNN hai chiều; từ số tam giác $F$ còn lại (đặt $C=1$ khi chưa biết số cụm), tác giả tính $\widehat{b}$ theo~\eqref{eq:cdc-tin-euler} rồi lấy ngưỡng $\tau$ tại đuôi trên $\widehat{b}$ giá trị DCM lớn nhất (tương ứng tỉ lệ nội bộ $1 - \widehat{b}/n$).
 
 Trong bản CDC 2D của nhóm, $N$ hàng gốc được gộp thành $n$ vị trí phân biệt rồi ánh xạ nhãn ngược. Bản cài chọn đúng $m=\lfloor n\rho\rfloor$ vị trí có DCM thấp nhất và dùng tọa độ để phá hòa. Mã MATLAB tổng hợp công khai \cite{peng2022toolkit} gộp các vị trí trùng và dùng ngưỡng ở hạng tăng dần $\lceil n\rho\rceil$ với điều kiện nội bộ $D_i<\tau$. Note~2 của \cite{peng2022supp} dùng $D_i\le\tau$ với ngưỡng đã cho.
 

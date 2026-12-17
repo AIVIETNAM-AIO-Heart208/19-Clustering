@@ -47,7 +47,7 @@ gốc từ kho dữ liệu của tác giả~\cite{peng2022toolkit}. Cấu hình 
   \item \textbf{LGC~\cite{wang2018lgc}:} nhóm không truy cập được toàn văn IEEE
         (\texttt{10.1109/TCYB.2017.2695218}) để xác minh công thức chuẩn hóa lực tổng hợp cục bộ
         (LRF), biểu thức chính xác của CE/CO, quy tắc ngưỡng chia điểm trong/biên, thuật toán nối
-        có suy giảm (\emph{damping}, thuật toán CLA của cùng nhóm tác giả LGC) và tham số mà bài CDC đã dùng trong Hình~1. Do đó nhóm
+        có suy giảm (\emph{damping}) và tham số mà bài CDC đã dùng trong Hình~1. Do đó nhóm
         để trống cột LGC thay vì gắn tên LGC cho một cài đặt phỏng đoán. Giảng viên đã xác nhận nhóm
         không cần chạy lại các phương pháp đối chứng này (17/12/2026).
 \end{itemize}
@@ -131,31 +131,34 @@ kiểm chứng nguyên nhân gốc:
         nguyên 307 điểm nội bộ và bán kính của nhóm nhưng thay bước nối bằng vòng lặp theo thứ tự
         hàng chỉ mở rộng đỉnh chưa có nhãn (\texttt{if cluster[i] == 0}) của mã Python tác giả cho
         đúng 6 cụm ($\text{ARI}=1{,}0000$). Hơn nữa, khi hoán vị ngẫu nhiên thứ tự dòng của
-        \texttt{DS2.txt} 20 lần, bản Python tác giả chỉ đạt $\text{ARI}=1{,}0000$ ở $9/20$ hoán vị,
-        rơi về đúng 5 cụm ($\text{ARI}=0{,}9520$) ở $9/20$ hoán vị, và xuống $0{,}9203$ hoặc
-        $0{,}9078$ ở $2/20$ hoán vị. Như vậy, sai lệch xuất phát từ việc bản Python tác giả phụ
-        thuộc thứ tự hàng và bỏ qua cạnh giữa hai đỉnh đã gán nhãn (nguyên nhân đã kiểm chứng), còn
-        bản cài của nhóm bất biến với hoán vị và tuân thủ đúng~\eqref{eq:cdc-edge}.
+        \texttt{DS2.txt} 20 lần (seed~0, \texttt{scripts/run\_reference\_cdc.py --ds2-order}, lưu
+        tại \texttt{ds2\_reference\_cdc\_order.csv}), bản Python tác giả chỉ đạt
+        $\text{ARI}=1{,}0000$ ở $8/20$ hoán vị (6 cụm), rơi về đúng 5 cụm ($\text{ARI}=0{,}9520$)
+        ở $7/20$ hoán vị, và tách lệch thành 6--8 cụm ở $5/20$ hoán vị còn lại (ARI dao động từ
+        $0{,}7628$ đến $0{,}9565$, trung vị $0{,}9543$). Như vậy, sai lệch xuất phát từ việc bản
+        Python tác giả phụ thuộc thứ tự hàng và bỏ qua cạnh giữa hai đỉnh đã gán nhãn (nguyên nhân
+        đã kiểm chứng), còn bản cài của nhóm bất biến với hoán vị và tuân thủ
+        đúng~\eqref{eq:cdc-edge}.
 \end{enumerate}
 
 \begin{table}[t]
   \centering
   \caption{Đối chiếu CDC nhóm với mã Python công khai của tác giả trên DS1--DS3 (Hình~1 của bài báo chỉ công
-    bố đồ họa; $\Delta = \text{Nhóm} - \text{Mã gốc}$).}
+    bố đồ họa; $\Delta = \text{Nhóm} - \text{Mã gốc}$; Lệch (\%) $= 100\times|\Delta|/|\text{Mã gốc}|$).}
   \label{tab:synthetic-deviation}
   \footnotesize
-  \setlength{\tabcolsep}{3.5pt}
-  \begin{tabular}{@{}llcccc@{}}
+  \setlength{\tabcolsep}{2.4pt}
+  \begin{tabular}{@{}llccccc@{}}
     \toprule
-    Bộ & Độ đo & Bài & Mã gốc & Nhóm & $\Delta$ \\
+    Bộ & Độ đo & Bài & Mã gốc & Nhóm & $\Delta$ & Lệch (\%) \\
     \midrule
-    DS1 & ACC & Hình~1 & $0{,}9930$ & $1{,}0000$ & $+0{,}0070$ \\
-    DS1 & NMI & Hình~1 & $0{,}9945$ & $1{,}0000$ & $+0{,}0055$ \\
-    DS1 & ARI & Hình~1 & $0{,}9926$ & $1{,}0000$ & $+0{,}0074$ \\
-    DS2 & ACC & Hình~1 & $1{,}0000$ & $0{,}9564$ & $-0{,}0436$ \\
-    DS2 & NMI & Hình~1 & $1{,}0000$ & $0{,}9629$ & $-0{,}0371$ \\
-    DS2 & ARI & Hình~1 & $1{,}0000$ & $0{,}9520$ & $-0{,}0480$ \\
-    DS3 & ACC/NMI/ARI & Hình~1 & $1{,}0000$ & $1{,}0000$ & $0{,}0000$ \\
+    DS1 & ACC & Hình~1 & $0{,}9930$ & $1{,}0000$ & $+0{,}0070$ & $0{,}71\%$ \\
+    DS1 & NMI & Hình~1 & $0{,}9945$ & $1{,}0000$ & $+0{,}0055$ & $0{,}55\%$ \\
+    DS1 & ARI & Hình~1 & $0{,}9926$ & $1{,}0000$ & $+0{,}0074$ & $0{,}75\%$ \\
+    DS2 & ACC & Hình~1 & $1{,}0000$ & $0{,}9564$ & $-0{,}0436$ & $4{,}36\%$ \\
+    DS2 & NMI & Hình~1 & $1{,}0000$ & $0{,}9629$ & $-0{,}0371$ & $3{,}71\%$ \\
+    DS2 & ARI & Hình~1 & $1{,}0000$ & $0{,}9520$ & $-0{,}0480$ & $4{,}80\%$ \\
+    DS3 & ACC/NMI/ARI & Hình~1 & $1{,}0000$ & $1{,}0000$ & $0{,}0000$ & $0{,}00\%$ \\
     \bottomrule
   \end{tabular}
 \end{table}

@@ -20,7 +20,8 @@ __all__ = [
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
-# Dữ liệu tổng hợp do tác giả CDC công bố (mục Data availability của bài báo, ghim commit 8569c6a).
+# Dữ liệu tổng hợp do tác giả CDC công bố (mục Data availability của bài báo), ghim cùng
+# commit với ORL; SHA-256 của từng file ghi trong data/SHA256SUMS.
 _SYNTHETIC_URL = (
     "https://raw.githubusercontent.com/ZPGuiGroupWhu/ClusteringDirectionCentrality/"
     "8569c6ad6b60a74bc471701030301e3619c1a3b3/Toolkit/Synthetic%20Data%20Analysis/SyntheticDatasets/{name}.txt"
@@ -193,6 +194,9 @@ def embed_umap(
     random_state: int | None = 0,
 ) -> np.ndarray:
     """Nhúng UMAP; mặc định là thiết lập ORL của tác giả (2 chiều, 8 láng giềng, 0.1).
+
+    Chỗ duy nhất trong repo dùng ``umap-learn``, thư viện ngoài danh sách của đề (giảng viên
+    chấp thuận ngày 17/12/2026), chỉ cho bước giảm chiều trước CDC trên ORL.
 
     Args:
         X: Ma trận dữ liệu shape ``(n, d)``.
