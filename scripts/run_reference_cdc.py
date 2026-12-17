@@ -160,7 +160,7 @@ def main() -> None:
             t0 = time.perf_counter()
             labels = cdc_cluster(X_unique, k_num=k, ratio=r)[inverse]
             scores = evaluate(peng["y"], labels)
-            team = evaluate(peng["y"], team_cdc(X, k=k, ratio=r))
+            team = evaluate(peng["y"], team_cdc(X, k=k, ratio=r))  # "trùng" = cùng ARI và cùng số cụm
             merged_rows.append({"k": k, "ratio": r, "n_positions": int(X_unique.shape[0]), **scores,
                                 "same_as_team_cdc": bool(abs(scores["ARI"] - team["ARI"]) < 1e-12
                                                          and scores["n_clusters"] == team["n_clusters"]),

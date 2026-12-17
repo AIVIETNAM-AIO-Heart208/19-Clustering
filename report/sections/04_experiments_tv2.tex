@@ -60,7 +60,7 @@ K-means bằng mã gốc vì mã công khai chỉ có CDC.
 
 \begin{table}[t]
   \centering
-  \caption{Sai lệch trên ORL. Số bài báo đọc từ Hình~5d của bài báo ($\sim$, sai số khoảng
+  \caption{Sai lệch trên ORL. Số bài báo đọc từ Hình~5d của bài ($\sim$, sai số khoảng
     $\pm0{,}02$); số nhóm (\texttt{src/cdc.py}) và số mã gốc (Python) là trung bình 20 seed, riêng
     dòng ``ARI tốt nhất'' là giá trị lớn nhất qua 20 seed; độ lệch tương đối
     tính giữa cột Nhóm và cột Bài báo; ``--'': không có.}
@@ -162,8 +162,8 @@ K-means cho cùng một kết quả ở cả 20 seed. Cả 25 điểm gán sai c
 lấn: 14 trong 25 điểm gán sai là Chinstrap, loài ít mẫu nhất và nằm giữa hai loài còn lại
 (Adelie 4, Gentoo 7; \texttt{penguins\_results.csv}).
 
-Cả CDC của nhóm (trên 338 vị trí phân biệt sau khi gộp 4 cặp tọa độ trùng) lẫn mã Python gốc đều
-gần như thất bại trên dữ liệu này (Bảng~\ref{tab:penguins}, Hình~\ref{fig:penguins-clusters}). Ở cấu hình mặc định
+Cả CDC của nhóm (trên 338 vị trí phân biệt sau khi gộp 4 cặp tọa độ trùng) lẫn mã Python gốc
+ở thứ tự hàng gốc đều gần như thất bại trên dữ liệu này (Bảng~\ref{tab:penguins}, Hình~\ref{fig:penguins-clusters}). Ở cấu hình mặc định
 ($k=13$, $\rho=0{,}9$), hai bản cho kết quả trùng tuyệt đối ($\text{ACC}=0{,}447$,
 $\text{NMI}=0{,}022$, $\text{ARI}=0{,}003$, 2 cụm), dồn 339 trên 342 mẫu vào một cụm duy nhất nên
 độ chính xác ngoài vùng chồng lấn chỉ đạt $0{,}47$ và trong vùng chồng lấn là $0{,}34$. Trên toàn
@@ -174,9 +174,11 @@ vi $1$--$8$) của mã Python tác giả. Trên 84 cấu hình, bản nhóm ra �
 (i)~chạy nguyên hàm mã gốc trên 338 vị trí đã gộp (xếp theo thứ tự của \texttt{np.unique}) thì tại
 $(k=9,\,\rho=0{,}7)$ được 4 cụm, $\text{ARI}=0{,}021$, trùng bản nhóm; hai bản trùng nhau ở 71 trên
 84 cấu hình và ARI trần còn $0{,}025$; (ii)~mã gốc nối điểm theo thứ tự hàng, nên khi hoán vị ngẫu
-nhiên thứ tự 338 vị trí 20 lần (seed~0) ở $(9;\,0{,}7)$, ARI dao động từ $0{,}012$ đến $0{,}619$
-(trung vị $0{,}044$; \texttt{penguins\_reference\_cdc\_order.csv}). Như vậy đỉnh $0{,}080$ đến
-từ một thứ tự hàng cụ thể cộng với 4 cặp trùng (đã kiểm chứng), còn bản nhóm bất biến với thứ tự;
+nhiên thứ tự 338 vị trí 20 lần (seed~0) ở $(k=9,\,\rho=0{,}7)$, ARI dao động từ $0{,}012$ đến $0{,}619$
+(trung vị $0{,}044$; \texttt{penguins\_reference\_cdc\_order.csv}); 3 trong 20 thứ tự đạt ARI từ
+$0{,}56$ trở lên, cao hơn mọi cấu hình của bản nhóm. Như vậy kết quả của mã gốc trên Penguins phụ
+thuộc mạnh vào thứ tự hàng, và đỉnh $0{,}080$ chỉ là kết quả ở thứ tự hàng của tệp gốc; bản nhóm
+bất biến với thứ tự (kiểm bằng \texttt{test\_permutation\_invariance\_with\_duplicates});
 (iii)~giữ mặt nạ đã gộp của nhóm nhưng thay thành phần liên thông bằng vòng lặp không mở rộng đỉnh
 đã gán nhãn làm ARI trần tăng nhẹ từ $0{,}034$ lên $0{,}045$, và số cấu hình ít cụm hơn, bằng,
 nhiều cụm hơn mã gốc đổi thành 13, 63 và 8. Ba loài chạm nhau liên tục theo từng cặp; các điểm trong vùng tiếp
