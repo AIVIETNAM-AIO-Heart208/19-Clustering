@@ -4,6 +4,6 @@ numpy
 scipy
 scikit-learn
 wandb
-umap-learn
+umap-learn==0.6.0  # ghim: bản sau sẽ đổi mặc định layout của UMAP, làm embedding ORL khác
 nbformat
 pytest

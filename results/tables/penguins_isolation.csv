@@ -1,0 +1,13 @@
+statistic,value
+team_fewer_equal_more_vs_ref,23/56/5
+loop_fewer_equal_more_vs_ref,13/63/8
+team_max_ARI,0.033781413773633244
+loop_max_ARI,0.04457682991421489
+ref_merged_k9_r070_ARI,0.021121136511808702
+ref_merged_k9_r070_clusters,4
+ref_merged_max_ARI,0.02519507782309834
+ref_merged_same_as_team,71
+ref_order_ARI_min,0.011682539871621869
+ref_order_ARI_median,0.043937334540608934
+ref_order_ARI_max,0.6192073477768475
+ref_order_n_permutations,20

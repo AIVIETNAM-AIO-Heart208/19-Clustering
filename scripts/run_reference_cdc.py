@@ -16,7 +16,12 @@ chạy đối chiếu; bản CDC của nhóm là ``src/cdc.py`` do TV1 tự cài
   ``ratio ∈ {0.70, 0.75, ..., 0.99}``; cấu hình mặc định ``k = 13``, ``ratio = 0.9``.
 
 Đầu ra: ``results/tables/orl_reference_cdc.csv`` (từng seed),
-``results/tables/penguins_reference_cdc_grid.csv`` (từng cấu hình) và
+``results/tables/penguins_reference_cdc_grid.csv`` (từng cấu hình),
+``results/tables/penguins_reference_cdc_grid_merged.csv`` (cùng lưới, chạy trên 338 vị trí
+phân biệt sau khi gộp 4 cặp trùng tọa độ theo thứ tự của ``np.unique``, rồi ánh xạ nhãn về 342
+hàng; cột ``same_as_team_cdc`` so với ``src/cdc.py``),
+``results/tables/penguins_reference_cdc_order.csv`` (20 hoán vị thứ tự hàng của 338 vị trí ở
+``k = 9``, ``ratio = 0.7``, seed 0, đo mức phụ thuộc thứ tự của mã gốc) và
 ``results/configs/reference_cdc.json`` (nguồn, mã băm, tham số, thời gian chạy).
 
 Chạy từ gốc repo::
@@ -59,6 +64,9 @@ ORL_PARAMS = {"k_num": 5, "ratio": 0.7}
 UMAP_PARAMS = {"n_components": 2, "n_neighbors": 8, "min_dist": 0.1}
 RATIO_GRID = [0.70, 0.75, 0.80, 0.85, 0.90, 0.95, 0.99]
 PENGUINS_DEFAULT = {"k_num": 13, "ratio": 0.9}
+PENGUINS_ORDER_TEST = {"k_num": 9, "ratio": 0.7}  # cấu hình tốt nhất của mã gốc trên 342 hàng
+N_PERMUTATIONS = 20
+PERMUTATION_SEED = 0
 
 
 def load_author_cdc():
@@ -139,6 +147,40 @@ def main() -> None:
             grid_rows.append({"k": k, "ratio": r, **evaluate(peng["y"], labels),
                               "runtime_s": round(time.perf_counter() - t0, 3)})
     write_csv(tables / "penguins_reference_cdc_grid.csv", grid_rows)
+
+    # Cùng lưới, trên 338 vị trí phân biệt (gộp 4 cặp trùng như bản CDC của nhóm), xếp theo thứ tự
+    # của np.unique (tăng dần theo tọa độ), rồi ánh xạ nhãn về 342 hàng.
+    from src.cdc import cdc as team_cdc
+
+    X_unique, inverse = np.unique(X, axis=0, return_inverse=True)
+    inverse = inverse.ravel()
+    merged_rows = []
+    for k in k_grid:
+        for r in RATIO_GRID:
+            t0 = time.perf_counter()
+            labels = cdc_cluster(X_unique, k_num=k, ratio=r)[inverse]
+            scores = evaluate(peng["y"], labels)
+            team = evaluate(peng["y"], team_cdc(X, k=k, ratio=r))
+            merged_rows.append({"k": k, "ratio": r, "n_positions": int(X_unique.shape[0]), **scores,
+                                "same_as_team_cdc": bool(abs(scores["ARI"] - team["ARI"]) < 1e-12
+                                                         and scores["n_clusters"] == team["n_clusters"]),
+                                "runtime_s": round(time.perf_counter() - t0, 3)})
+    write_csv(tables / "penguins_reference_cdc_grid_merged.csv", merged_rows)
+    print("Penguins merged best ARI", max(merged_rows, key=lambda row: row["ARI"]),
+          "same as team:", sum(row["same_as_team_cdc"] for row in merged_rows), "/", len(merged_rows))
+
+    # Mã gốc nối điểm theo thứ tự hàng: hoán vị ngẫu nhiên thứ tự 338 vị trí (seed cố định) ở
+    # cấu hình tốt nhất của mã gốc để đo mức phụ thuộc thứ tự.
+    rng = np.random.default_rng(PERMUTATION_SEED)
+    perm_rows = []
+    for t in range(N_PERMUTATIONS):
+        perm = rng.permutation(X_unique.shape[0])
+        back = np.argsort(perm)
+        labels = cdc_cluster(X_unique[perm], **PENGUINS_ORDER_TEST)[back][inverse]
+        perm_rows.append({"permutation": t, **PENGUINS_ORDER_TEST, **evaluate(peng["y"], labels)})
+    write_csv(tables / "penguins_reference_cdc_order.csv", perm_rows)
+    aris = np.array([row["ARI"] for row in perm_rows])
+    print("Penguins order test ARI min/median/max", aris.min(), np.median(aris), aris.max())
     best = max(grid_rows, key=lambda row: row["ARI"])
     default = next(row for row in grid_rows if row["k"] == PENGUINS_DEFAULT["k_num"] and row["ratio"] == PENGUINS_DEFAULT["ratio"])
     print("Penguins default", default)

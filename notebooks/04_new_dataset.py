@@ -331,6 +331,10 @@ def _(
         _scores = evaluate(y_true, _labels)
         _scores["acc_overlap"] = float(_correct[in_overlap].mean())
         _scores["acc_outside"] = float(_correct[~in_overlap].mean())
+        _scores["n_wrong"] = int((~_correct).sum())
+        _scores["n_wrong_in_overlap"] = int((~_correct & in_overlap).sum())
+        for _i, _sp in enumerate(species_names):
+            _scores[f"n_wrong_{_sp}"] = int((~_correct & (y_true == _i)).sum())
         results[_name] = _scores
         _table.append({"Phương pháp": _name, "ACC": round(_scores["ACC"], 4), "NMI": round(_scores["NMI"], 4),
                        "ARI": round(_scores["ARI"], 4), "Số cụm": _scores["n_clusters"],
@@ -414,12 +418,15 @@ def _(
 
     _a, _b = _knn(X_raw), _knn(X)
     _jac = float(np.mean([len(set(u) & set(v)) / len(set(u) | set(v)) for u, v in zip(_a, _b)]))
+    # Tỉ lệ láng giềng bị thay: 1 − |chung| / k (khác 1 − Jaccard, vì Jaccard chia cho phần hợp).
+    _changed = float(np.mean([1 - len(set(u) & set(v)) / _k for u, v in zip(_a, _b)]))
     _purity = {_n: float((y_true[_i] == y_true[:, None]).mean()) for _n, _i in (("raw", _a), ("zscore", _b))}
     _km_raw = evaluate(y_true, run_kmeans(X_raw, 3, random_state=SEEDS[0], n_init=KMEANS_N_INIT))
     _km_z = evaluate(y_true, run_kmeans(X, 3, random_state=SEEDS[0], n_init=KMEANS_N_INIT))
     scaling_stats = {
         "k": _k,
         "knn_jaccard_raw_vs_zscore": _jac,
+        "knn_changed_fraction_raw_vs_zscore": _changed,
         "knn_purity_raw": _purity["raw"],
         "knn_purity_zscore": _purity["zscore"],
         "kmeans_ARI_raw": _km_raw["ARI"],
@@ -429,7 +436,7 @@ def _(
     }
     mo.md(
         f"Với `k = {_k}`, tập láng giềng trên dữ liệu gốc và dữ liệu chuẩn hóa trùng nhau trung bình "
-        f"**{_jac:.3f}** (Jaccard). Độ thuần láng giềng (tỉ lệ láng giềng cùng loài): gốc "
+        f"**{_jac:.3f}** (Jaccard), tức trung bình **{_changed:.1%}** láng giềng bị thay. Độ thuần láng giềng (tỉ lệ láng giềng cùng loài): gốc "
         f"**{_purity['raw']:.3f}**, chuẩn hóa **{_purity['zscore']:.3f}**. K-means (seed {SEEDS[0]}): "
         f"ARI gốc **{_km_raw['ARI']:.4f}**, chuẩn hóa **{_km_z['ARI']:.4f}**."
     )
@@ -506,6 +513,8 @@ def _(
     K_GRID,
     RATIO_GRID,
     X,
+    cdc_grid,
+    csv,
     evaluate,
     math,
     md_table,
@@ -550,21 +559,77 @@ def _(
                 "Mã gốc trên 342 hàng": "--" if _ref_m is None else f"ARI {_ref_m['ARI']:.4f} ({int(_ref_m['n_clusters'])} cụm)",
             }
         )
-    _max_loop_ari = max(
-        evaluate(y_true, _run_nonexpanding_loop(X, _k, _r))["ARI"]
+    _loop_grid = {
+        (_k, _r): evaluate(y_true, _run_nonexpanding_loop(X, _k, _r))
         for _k in K_GRID
         for _r in RATIO_GRID
+    }
+    _max_loop_ari = max(_v["ARI"] for _v in _loop_grid.values())
+    _ref_nc = {(int(r["k"]), round(r["ratio"], 2)): int(r["n_clusters"]) for r in reference_grid}
+
+    def _compare(nc):
+        _pairs = [(nc[_c], _ref_nc[_c]) for _c in nc if _c in _ref_nc]
+        return (sum(a < b for a, b in _pairs), sum(a == b for a, b in _pairs), sum(a > b for a, b in _pairs))
+
+    _team_cmp = _compare({(int(r["k"]), round(r["ratio"], 2)): int(r["n_clusters"]) for r in cdc_grid})
+    _loop_cmp = _compare({(_k, round(_r, 2)): _v["n_clusters"] for (_k, _r), _v in _loop_grid.items()})
+
+    # Mã gốc trên 338 vị trí đã gộp và phép thử hoán vị thứ tự hàng: do scripts/run_reference_cdc.py tạo.
+    _tables = mo.notebook_dir().parent / "results" / "tables"
+
+    def _read(name):
+        _p = _tables / name
+        if not _p.exists():
+            return []
+        with open(_p, encoding="utf-8") as _f:
+            return list(csv.DictReader(_f))
+
+    _merged = _read("penguins_reference_cdc_grid_merged.csv")
+    _order = _read("penguins_reference_cdc_order.csv")
+    _m97 = next((r for r in _merged if int(r["k"]) == 9 and abs(float(r["ratio"]) - 0.7) < 1e-9), None)
+    _order_ari = np.array([float(r["ARI"]) for r in _order])
+    _iso_summary = {
+        "team_fewer_equal_more_vs_ref": _team_cmp,
+        "loop_fewer_equal_more_vs_ref": _loop_cmp,
+        "team_max_ARI": max(float(r["ARI"]) for r in cdc_grid),
+        "loop_max_ARI": _max_loop_ari,
+        "ref_merged_k9_r070_ARI": None if _m97 is None else float(_m97["ARI"]),
+        "ref_merged_k9_r070_clusters": None if _m97 is None else int(_m97["n_clusters"]),
+        "ref_merged_max_ARI": max((float(r["ARI"]) for r in _merged), default=None),
+        "ref_merged_same_as_team": sum(r["same_as_team_cdc"] == "True" for r in _merged),
+        "ref_order_ARI_min": float(_order_ari.min()) if _order_ari.size else None,
+        "ref_order_ARI_median": float(np.median(_order_ari)) if _order_ari.size else None,
+        "ref_order_ARI_max": float(_order_ari.max()) if _order_ari.size else None,
+        "ref_order_n_permutations": int(_order_ari.size),
+    }
+    with open(_tables / "penguins_isolation.csv", "w", newline="", encoding="utf-8") as _f:
+        _w = csv.writer(_f)
+        _w.writerow(["statistic", "value"])
+        for _key, _val in _iso_summary.items():
+            _w.writerow([_key, "/".join(map(str, _val)) if isinstance(_val, tuple) else _val])
+
+    _s = _iso_summary
+    _merged_txt = (
+        f"Chạy nguyên mã gốc trên 338 vị trí đã gộp (thứ tự của `np.unique`): tại `k=9, ratio=0.70` được "
+        f"`{_s['ref_merged_k9_r070_clusters']}` cụm, ARI `{_s['ref_merged_k9_r070_ARI']:.4f}`; ARI trần toàn lưới "
+        f"`{_s['ref_merged_max_ARI']:.4f}`; trùng bản nhóm ở `{_s['ref_merged_same_as_team']}/{len(_merged)}` cấu hình."
+        if _merged else "Chưa có `penguins_reference_cdc_grid_merged.csv`; chạy `scripts/run_reference_cdc.py`."
+    )
+    _order_txt = (
+        f" Nhưng mã gốc phụ thuộc thứ tự hàng: với {_s['ref_order_n_permutations']} hoán vị ngẫu nhiên của 338 vị trí "
+        f"(seed 0) ở `k=9, ratio=0.70`, ARI dao động từ `{_s['ref_order_ARI_min']:.4f}` đến "
+        f"`{_s['ref_order_ARI_max']:.4f}` (trung vị `{_s['ref_order_ARI_median']:.4f}`)."
+        if _order else ""
     )
     mo.md(
         "**Bảng 5.** Cô lập nguyên nhân chênh lệch giữa CDC nhóm và mã Python tác giả trên Palmer Penguins.\n\n"
         + md_table(_iso_rows)
-        + f"\n\nGiữ nguyên mặt nạ đã gộp 4 cặp trùng tọa độ của nhóm nhưng thay bước nối thành phần liên thông "
-        f"bằng vòng lặp chỉ mở rộng đỉnh chưa gán nhãn làm ARI trần trên 84 cấu hình tăng nhẹ từ `0.0338` lên "
-        f"`{_max_loop_ari:.4f}` (riêng tại `k=9, ratio=0.70` tăng từ 4 lên 6 cụm, ARI `0.0211 → 0.0391`). Phần chênh "
-        f"lệch còn lại tới `0.0796` của mã gốc trên 342 hàng đến từ 4 cặp đồng vị trí chưa được gộp trong mã tác giả "
-        f"(khi chạy nguyên mã gốc trên 338 vị trí đã gộp ở `k=9, ratio=0.70`, kết quả trùng tuyệt đối với bản nhóm: "
-        f"`4` cụm, ARI `0.0211`; ARI trần 84 cấu hình giảm còn `0.0252`)."
+        + f"\n\nSo số cụm với mã gốc trên 342 hàng ở cùng 84 cấu hình (ít hơn/bằng/nhiều hơn): bản nhóm "
+        f"`{'/'.join(map(str, _team_cmp))}`; mặt nạ nhóm + vòng lặp không mở rộng `{'/'.join(map(str, _loop_cmp))}`. "
+        f"ARI trần: bản nhóm `{_s['team_max_ARI']:.4f}`, vòng lặp `{_max_loop_ari:.4f}`. {_merged_txt}{_order_txt} "
+        "Số liệu lưu ở `results/tables/penguins_isolation.csv`."
     )
+    return
 
 
 @app.cell
@@ -640,11 +705,14 @@ def _(mo):
         ACC `0.5175`, NMI `0.1594`, ARI `0.0338`, `4` cụm (ACC trong vùng chồng lấn `0.32`, ngoài
         vùng `0.551`), trung vị ARI trên cả lưới là `0.0000` (số cụm từ `1` đến `4`). So với mã
         Python tác giả (tốt nhất tại `k = 9, ratio = 0.70`: ARI `0.0796`, `6` cụm; phạm vi `1`–`8`
-        cụm), thử nghiệm cô lập ở Bảng 5 kiểm chứng hai nguyên nhân: (i) 4 cặp tọa độ trùng không
-        được gộp trong mã gốc là nguyên nhân chính tạo đỉnh `0.0796` (khi chạy mã gốc trên 338 vị
-        trí đã gộp, tại `k=9, ratio=0.70` trùng khớp `4` cụm, ARI `0.0211` và ARI trần toàn lưới
-        chỉ còn `0.0252`); (ii) vòng lặp nối không mở rộng đỉnh đã gán nhãn làm tăng nhẹ số cụm và
-        đẩy ARI trần từ `0.0338` lên `0.0446`.
+        cụm), thử nghiệm cô lập ở Bảng 5 (`results/tables/penguins_isolation.csv`) cho thấy:
+        (i) chạy nguyên mã gốc trên 338 vị trí đã gộp 4 cặp trùng (thứ tự của `np.unique`) thì tại
+        `k=9, ratio=0.70` được `4` cụm, ARI `0.0211`, trùng bản nhóm, và trùng bản nhóm ở 71/84 cấu
+        hình; ARI trần toàn lưới còn `0.0252`; (ii) nhưng mã gốc phụ thuộc thứ tự hàng: 20 hoán vị
+        ngẫu nhiên của 338 vị trí ở `k=9, ratio=0.70` cho ARI từ `0.0117` đến `0.6192` (trung vị
+        `0.0439`). Vì vậy đỉnh `0.0796` của mã gốc trên 342 hàng là kết quả của một thứ tự hàng cụ
+        thể (cộng với 4 cặp trùng), không phải ưu thế ổn định; (iii) vòng lặp nối không mở rộng đỉnh
+        đã gán nhãn làm tăng nhẹ số cụm và đẩy ARI trần từ `0.0338` lên `0.0446`.
     - **Kết luận về khả năng tổng quát hóa ngoài phạm vi bài báo:** CDC gần như thất bại trên
       Palmer Penguins ngay cả khi dò toàn bộ 84 cấu hình có dùng nhãn. Ba loài chim cánh cụt chạm
       nhau liên tục (50 mẫu = 15% nằm trong vùng chồng lấn); các điểm trong vùng tiếp giáp vẫn có

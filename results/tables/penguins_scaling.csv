@@ -1,6 +1,7 @@
 statistic,value
 k,13
 knn_jaccard_raw_vs_zscore,0.5254858134902674
+knn_changed_fraction_raw_vs_zscore,0.31961313540260905
 knn_purity_raw,0.9376968061178588
 knn_purity_zscore,0.946693657219973
 kmeans_ARI_raw,0.5724383021217716

@@ -268,9 +268,12 @@ def _(SEEDS, X_gabor, X_pca, embeddings, mo, np, y_true):
     _umap_purity = np.array([_purity(embeddings[_s]) for _s in SEEDS])
     _ref = _knn(embeddings[SEEDS[0]])
     _jac = []
+    _changed = []
     for _s in SEEDS[1:]:
         _other = _knn(embeddings[_s])
         _jac.append(np.mean([len(set(a) & set(b)) / len(set(a) | set(b)) for a, b in zip(_ref, _other)]))
+        # Tỉ lệ láng giềng bị thay: 1 − |chung| / k (khác 1 − Jaccard, vì Jaccard chia cho phần hợp).
+        _changed.append(np.mean([1 - len(set(a) & set(b)) / len(a) for a, b in zip(_ref, _other)]))
     knn_stats = {
         "purity_gabor": _purity(X_gabor),
         "purity_pca": _purity(X_pca),
@@ -278,13 +281,15 @@ def _(SEEDS, X_gabor, X_pca, embeddings, mo, np, y_true):
         "purity_umap_min": float(_umap_purity.min()),
         "purity_umap_max": float(_umap_purity.max()),
         "jaccard_umap_vs_seed0_mean": float(np.mean(_jac)),
+        "changed_fraction_umap_vs_seed0_mean": float(np.mean(_changed)),
     }
     mo.md(
         f"Độ thuần 5 láng giềng: Gabor **{knn_stats['purity_gabor']:.3f}**, PCA 80 chiều "
         f"**{knn_stats['purity_pca']:.3f}**, UMAP 2D **{knn_stats['purity_umap_mean']:.3f}** trung bình "
         f"({knn_stats['purity_umap_min']:.3f}–{knn_stats['purity_umap_max']:.3f} qua {len(SEEDS)} seed). "
         f"Jaccard trung bình của tập 5 láng giềng giữa seed 0 và các seed khác: "
-        f"**{knn_stats['jaccard_umap_vs_seed0_mean']:.3f}**."
+        f"**{knn_stats['jaccard_umap_vs_seed0_mean']:.3f}**, tức trung bình "
+        f"**{knn_stats['changed_fraction_umap_vs_seed0_mean']:.1%}** láng giềng bị thay khi đổi seed."
     )
     return (knn_stats,)
 
@@ -606,7 +611,7 @@ def _(mo):
         hệ điều hành) và cấu hình/số lần chạy tạo Hình 5d không được công bố đầy đủ.
     - **Biến động giữa các seed UMAP:** độ thuần 5 láng giềng tăng từ `0.886` (Gabor) lên `0.897`
       (PCA) và `0.931` (UMAP), nhưng Jaccard tập 5 láng giềng giữa seed 0 và các seed khác chỉ đạt
-      `0.662`. Việc khoảng một phần ba láng giềng thay đổi theo seed giải thích độ rộng lớn của
+      `0.662`, tức trung bình khoảng `23%` láng giềng bị thay khi đổi seed (`orl_knn_purity.csv`). Việc tập láng giềng thay đổi theo seed giải thích độ rộng lớn của
       phân phối ARI của CDC (`0.588`–`0.824`), khớp với dự đoán trước khi chạy CDC.
     """)
 
