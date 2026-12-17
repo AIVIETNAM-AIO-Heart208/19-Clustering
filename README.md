@@ -4,12 +4,24 @@
 
 ## Thành viên và phân công
 
-| Thành viên | Họ tên | MSSV | Công việc |
+| Thành viên | Họ tên | MSSV | Công việc đã làm |
 |---|---|---|---|
-| TV1 | Điền họ tên | Điền MSSV | Thuật toán CDC, CDP và LGC, notebook 01 và 03 |
-| TV2 | Điền họ tên | Điền MSSV | Chuẩn bị dữ liệu, độ đo, K-means và DBSCAN, notebook 02 và 04 |
+| TV1 | Điền họ tên | Điền MSSV | Cài CDC (`src/cdc.py`) và CDP (`src/cdp.py`) kèm bộ kiểm thử `tests/`; notebook 01 (DS1–DS3) và 03 (ablation bán kính); chạy CDC của nhóm trong notebook 02 và 04; đồng bộ W&B; chương Phương pháp, phê bình kỹ thuật, thực nghiệm DS1–DS3 và ablation; ghép `Report.pdf` |
+| TV2 | Điền họ tên | Điền MSSV | Tải và tiền xử lý dữ liệu (`src/data.py`), độ đo ACC/NMI/ARI (`src/metrics.py`), K-means và DBSCAN (`src/baselines.py`), ghi W&B (`src/tracking.py`); notebook 02 (ORL) và 04 (Palmer Penguins); đối chiếu mã gốc (`scripts/run_reference_cdc.py`), xuất Colab (`scripts/export_colab.py`); chương Giới thiệu, phê bình bằng chứng và tiền xử lý, thực nghiệm ORL và Penguins; README, nộp bài |
 
-Xem [checklist và lịch bàn giao](PROJECT_CHECKLIST.md).
+LGC chưa được cài: nhóm không truy cập được toàn văn bài IEEE gốc (`10.1109/TCYB.2017.2695218`) để kiểm công thức, nên cột LGC trong notebook 01 để trống và ghi rõ lý do. Xem [checklist và lịch bàn giao](PROJECT_CHECKLIST.md).
+
+## Dữ liệu
+
+Mọi bộ dữ liệu tự tải về `data/` ở lần chạy đầu; repo không chứa dữ liệu.
+
+| Bộ dữ liệu | Nguồn | Dùng ở |
+|---|---|---|
+| DS1–DS3 | [Toolkit của tác giả CDC](https://github.com/ZPGuiGroupWhu/ClusteringDirectionCentrality), thư mục `Toolkit/Synthetic Data Analysis/SyntheticDatasets/` | Notebook 01, 03 |
+| ORL (400 ảnh khuôn mặt, 40 người) | Bản PGM trong repo tác giả, commit `8569c6a`; bài báo dẫn [Kaggle](https://www.kaggle.com/datasets/jagadeeshkasaraneni/orlfaces) | Notebook 02 |
+| Palmer Penguins | Horst, Hill và Gorman (2020), [repo chính thức](https://github.com/allisonhorst/palmerpenguins) bản `v0.1.0` | Notebook 04 |
+
+Phép biến đổi, xử lý giá trị thiếu và quy ước độ đo: [data/README.md](data/README.md).
 
 ## Tài liệu nghiên cứu
 
@@ -64,7 +76,7 @@ Script tải hàm `cdc_cluster` trong `Toolkit/Python/cdc.py` của repo [ZPGuiG
 
 ## Bản Colab và đồng bộ W&B
 
-Giảng viên đã xác nhận cho phép dùng Google Colab thay Molab. Bốn bản `.ipynb` trong `notebooks/colab/` được xuất từ notebook marimo và giữ sẵn toàn bộ output/hình vẽ của lần chạy gần nhất. Trên Colab, chọn *Runtime → Run all*; ô đầu tiên tự tải repo và cài thư viện (riêng `02_orl_faces.ipynb` mất khoảng 4–5 phút ở lần chạy đầu trên Colab do tải 400 ảnh ORL và chạy 20 seed UMAP đơn luồng). Để xuất lại mà không tạo run W&B trùng lặp:
+Giảng viên cho phép dùng Google Colab thay Molab khi tài khoản Molab còn chờ duyệt, nên bảng ở mục dưới ghi link Colab ở vị trí link Molab. Bốn bản `.ipynb` trong `notebooks/colab/` được xuất từ notebook marimo và giữ sẵn toàn bộ output/hình vẽ của lần chạy gần nhất. Trên Colab, chọn *Runtime → Run all*; ô đầu tiên tự tải repo và cài thư viện (riêng `02_orl_faces.ipynb` mất khoảng 4–5 phút ở lần chạy đầu trên Colab do tải 400 ảnh ORL và chạy 20 seed UMAP đơn luồng). Để xuất lại mà không tạo run W&B trùng lặp:
 
 ```powershell
 $env:WANDB_MODE = "disabled"
