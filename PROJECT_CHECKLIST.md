@@ -1,7 +1,7 @@
 # CDC Clustering — Kế hoạch và checklist cho nhóm 2 người
 
-**Thành viên 1 (TV1)** — Họ tên, MSSV: ____________________  
-**Thành viên 2 (TV2)** — Họ tên, MSSV: ____________________
+**Thành viên 1 (TV1)** — Họ tên, MSSV: Nguyễn Văn Minh, 24127205  
+**Thành viên 2 (TV2)** — Họ tên, MSSV: Lưu Minh Quân, 24127223
 
 **Phạm vi đề xuất:** tái hiện hai thực nghiệm chính của bài CDC gồm Hình 1 (DS1–DS3) và Hình 5d (ảnh khuôn mặt ORL). Nhóm thực hiện thêm một ablation về bán kính kết nối và một đánh giá trên Palmer Penguins. Đây là lựa chọn thực nghiệm của nhóm, có thể điều chỉnh sau khi kiểm tra dữ liệu và phụ lục.
 
