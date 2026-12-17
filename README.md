@@ -9,7 +9,7 @@
 | TV1 | Nguyễn Văn Minh | 24127205 | Cài CDC (`src/cdc.py`) và CDP (`src/cdp.py`) kèm bộ kiểm thử `tests/`; notebook 01 (DS1–DS3) và 03 (ablation bán kính); chạy CDC của nhóm trong notebook 02 và 04; đồng bộ W&B; chương Phương pháp, phê bình kỹ thuật, thực nghiệm DS1–DS3 và ablation; ghép `Report.pdf` |
 | TV2 | Lưu Minh Quân | 24127223 | Tải và tiền xử lý dữ liệu (`src/data.py`), độ đo ACC/NMI/ARI (`src/metrics.py`), K-means và DBSCAN (`src/baselines.py`), ghi W&B (`src/tracking.py`); notebook 02 (ORL) và 04 (Palmer Penguins); đối chiếu mã gốc (`scripts/run_reference_cdc.py`), xuất Colab (`scripts/export_colab.py`); chương Giới thiệu, phê bình bằng chứng và tiền xử lý, thực nghiệm ORL và Penguins; README, nộp bài |
 
-LGC chưa được cài: nhóm không truy cập được toàn văn bài IEEE gốc (`10.1109/TCYB.2017.2695218`) để kiểm công thức, nên cột LGC trong notebook 01 để trống và ghi rõ lý do. Xem [checklist và lịch bàn giao](PROJECT_CHECKLIST.md).
+LGC chưa được cài: nhóm không truy cập được toàn văn bài IEEE gốc (`10.1109/TCYB.2017.2695218`) để kiểm công thức, nên cột LGC trong notebook 01 để trống và ghi rõ lý do. Giảng viên đã xác nhận ngày 17/12/2026 rằng nhóm không cần chạy lại các phương pháp đối chứng này. Xem [checklist và lịch bàn giao](PROJECT_CHECKLIST.md).
 
 ## Dữ liệu
 
