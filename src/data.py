@@ -194,6 +194,9 @@ def embed_umap(
 ) -> np.ndarray:
     """Nhúng UMAP; mặc định là thiết lập ORL của tác giả (2 chiều, 8 láng giềng, 0.1).
 
+    Chỗ duy nhất trong repo dùng ``umap-learn``, thư viện ngoài danh sách của đề (giảng viên
+    chấp thuận ngày 17/12/2026), chỉ cho bước giảm chiều trước CDC trên ORL.
+
     Args:
         X: Ma trận dữ liệu shape ``(n, d)``.
         n_components: Số chiều nhúng; bài báo dùng 2–5.

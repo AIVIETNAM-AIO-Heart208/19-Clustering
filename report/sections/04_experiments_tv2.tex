@@ -15,6 +15,8 @@
 dùng bộ lọc Gabor phức (hàm sóng sin nhân với hàm Gauss, nhạy với cạnh theo từng hướng và tỉ lệ) của \cite{haghighat2015cloudid}, lấy độ lớn đáp ứng mỗi 15 pixel và chuẩn hóa z-score theo từng bộ lọc, được 2240 đặc trưng, khớp
 Supplementary Table~3 của \cite{peng2022supp}. Sau đó chuẩn hóa min--max từng cột, PCA xuống 80
 chiều và UMAP \cite{mcinnes2018umap} xuống 2 chiều ($n_{\text{neighbors}}=8$, $\text{min\_dist}=0{,}1$).
+Bước UMAP dùng thư viện \texttt{umap-learn}, nằm ngoài danh sách thư viện của đề; giảng viên đã chấp thuận
+ngày 17/12/2026. Đây là bước duy nhất dùng thư viện ngoài; CDC do nhóm tự cài.
 CDC dùng $k=5$, $\rho=0{,}70$. Bài báo không ghi số lần chạy, nên nhóm chạy 20 seed ($0$--$19$);
 mỗi seed cố định UMAP và khởi tạo K-means ($40$ cụm, một lần khởi tạo). Nhóm chạy K-means trên
 hai đầu vào: đặc trưng Gabor, tương ứng cột K-means trong Hình~5d của bài báo, và cùng embedding UMAP mà CDC

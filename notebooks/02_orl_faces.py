@@ -20,6 +20,14 @@ def _():
 
         400 ảnh → đặc trưng Gabor 2240 chiều → chuẩn hóa min–max → PCA 80 chiều → UMAP 2 chiều → CDC
 
+        **Thư viện ngoài danh sách của đề.** Notebook dùng `umap-learn==0.6.0` (UMAP, McInnes
+        và cộng sự, 2018). Giảng viên đã chấp thuận ngày 17/12/2026. Thư viện này chỉ dùng ở
+        **bước 5** (nhúng PCA 80 chiều xuống 2 chiều), qua hàm `embed_umap` trong `src/data.py`;
+        đây là chỗ duy nhất trong repo gọi `import umap`. Bài báo cũng dùng UMAP ở đúng bước này.
+        Các bước còn lại chỉ dùng `numpy`, `scipy` và `scikit-learn` (Pillow chỉ để đọc ảnh,
+        matplotlib để vẽ hình). Thuật toán CDC do nhóm tự cài trong `src/cdc.py`, không dùng
+        thư viện ngoài.
+
         **Các phương pháp chạy trong notebook**
 
         | Phương pháp | Đầu vào | Ghi chú |
@@ -212,6 +220,10 @@ def _(PCA_DIM, mo, orl_gabor_pca, time, y_true):
 def _(mo):
     mo.md(r"""
     ## 5. Nhúng UMAP
+
+    Bước duy nhất dùng thư viện ngoài danh sách của đề (`umap-learn`, giảng viên chấp thuận
+    ngày 17/12/2026): `embed_umap` nhận ma trận PCA 80 chiều và trả về tọa độ 2 chiều, với
+    `n_neighbors = 8`, `min_dist = 0.1` và seed của từng lần chạy.
 
     Mỗi seed cho một embedding 2 chiều khác nhau. Supplementary Table 7 cũng ghi rằng UMAP
     cho kết quả khác nhau giữa Windows và macOS dù cùng tham số. Vì vậy UMAP là nguồn biến

@@ -54,6 +54,8 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m marimo edit notebooks/01_synthetic.py
 ```
 
+Ngoài các thư viện đề cho phép (`numpy`, `scipy`, `scikit-learn`), nhóm dùng `umap-learn` theo chấp thuận của giảng viên ngày 17/12/2026. Thư viện này chỉ dùng ở bước tiền xử lý của notebook 02: nhúng đặc trưng ORL từ PCA 80 chiều xuống 2 chiều trước khi chạy CDC, giống quy trình của bài báo. Chỗ gọi duy nhất là hàm `embed_umap` trong [src/data.py](src/data.py); CDC do nhóm tự cài trong [src/cdc.py](src/cdc.py).
+
 Mỗi notebook chạy được bằng **Run All**; dữ liệu tự tải về `data/` ở lần chạy đầu. Xem [nguồn dữ liệu, phép biến đổi và quy ước độ đo](data/README.md).
 
 Chạy lại các kết quả không nằm trong notebook:
