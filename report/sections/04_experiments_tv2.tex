@@ -10,21 +10,21 @@
 \subsection{Ảnh khuôn mặt ORL}
 \label{sec:exp-orl}
 
-\textbf{Thiết lập.} 400 ảnh xám $92\times112$ của 40 người. Theo mã công khai của tác giả
+\textbf{Thiết lập.} 400 ảnh xám $92\times112$ của 40 người (bộ ORL của AT\&T Laboratories Cambridge~\cite{samaria1994orl}). Theo mã công khai của tác giả
 \cite{peng2022toolkit}, mỗi ảnh qua 40 bộ lọc Gabor (5 tỉ lệ, 8 hướng, kích thước $39\times39$),
-dùng bộ lọc Gabor phức của \cite{haghighat2015cloudid}, lấy độ lớn đáp ứng mỗi 15 pixel và chuẩn hóa z-score theo từng bộ lọc, được 2240 đặc trưng, khớp
+dùng bộ lọc Gabor phức (hàm sóng sin nhân với hàm Gauss, nhạy với cạnh theo từng hướng và tỉ lệ) của \cite{haghighat2015cloudid}, lấy độ lớn đáp ứng mỗi 15 pixel và chuẩn hóa z-score theo từng bộ lọc, được 2240 đặc trưng, khớp
 Supplementary Table~3 của \cite{peng2022supp}. Sau đó chuẩn hóa min--max từng cột, PCA xuống 80
 chiều và UMAP \cite{mcinnes2018umap} xuống 2 chiều ($n_{\text{neighbors}}=8$, $\text{min\_dist}=0{,}1$).
 CDC dùng $k=5$, $\rho=0{,}70$. Bài báo không ghi số lần chạy, nên nhóm chạy 20 seed ($0$--$19$);
 mỗi seed cố định UMAP và khởi tạo K-means ($40$ cụm, một lần khởi tạo). Nhóm chạy K-means trên
-hai đầu vào: đặc trưng Gabor, tương ứng cột K-means trong Hình~5d, và cùng embedding UMAP mà CDC
+hai đầu vào: đặc trưng Gabor, tương ứng cột K-means trong Hình~5d của bài báo, và cùng embedding UMAP mà CDC
 dùng. Co-Reg, PMLRSSC và CMLRSSC chỉ lấy số tác giả báo cáo. NMI chuẩn hóa theo căn bậc hai tích
-hai entropy, ACC dùng ghép nhãn Hungarian, như Supplementary Note~3.
+hai entropy, ACC dùng thuật toán Hungarian (ghép cặp cụm với lớp sao cho số mẫu đúng nhiều nhất), như Supplementary Note~3.
 
 \begin{table}[t]
   \centering
   \caption{ORL: trung bình $\pm$ độ lệch chuẩn qua 20 seed (giá trị tốt nhất trong ngoặc) của
-    nhóm, cạnh tâm violin Hình~5d của bài (đọc xấp xỉ, ký hiệu $\sim$).}
+    nhóm, cạnh tâm violin Hình~5d của bài báo (đọc xấp xỉ, ký hiệu $\sim$).}
   \label{tab:orl}
   \footnotesize
   \setlength{\tabcolsep}{2.5pt}
@@ -50,18 +50,19 @@ hai entropy, ACC dùng ghép nhãn Hungarian, như Supplementary Note~3.
   \end{tabular}
 \end{table}
 
-\textbf{Sai lệch so với bài.} Bảng~\ref{tab:orl-deviation} theo mẫu của nhóm: số bài báo, số
+\textbf{Sai lệch so với bài.} Bảng~\ref{tab:orl-deviation} gồm số bài báo, số
 từ mã gốc, số nhóm tự chạy và độ lệch tương đối
 $100\times|\text{nhóm}-\text{bài}|/|\text{bài}|$. Số của nhóm là trung bình 20 seed, số bài báo
-là tâm violin Hình~5d đọc xấp xỉ. Cột mã gốc là hàm \texttt{cdc\_cluster} trong bản Python công
+là tâm violin Hình~5d của bài báo, đọc xấp xỉ. Cột mã gốc là hàm \texttt{cdc\_cluster} trong bản Python công
 khai của tác giả \cite{peng2022toolkit}, gọi nguyên trạng trên đúng 20 embedding của nhóm
-(\texttt{scripts/run\_reference\_cdc.py}; mã không được chép vào repo). Nhóm không chạy lại
+(\texttt{scripts/run\_reference\_cdc.py}; mã không được chép vào kho mã của nhóm). Nhóm không chạy lại
 K-means bằng mã gốc vì mã công khai chỉ có CDC.
 
 \begin{table}[t]
   \centering
-  \caption{Sai lệch trên ORL. Số bài báo đọc từ Hình~5d ($\sim$, sai số khoảng $\pm0{,}02$);
-    số nhóm (\texttt{src/cdc.py}) và số mã gốc (Python) là trung bình 20 seed; độ lệch tương đối
+  \caption{Sai lệch trên ORL. Số bài báo đọc từ Hình~5d của bài báo ($\sim$, sai số khoảng
+    $\pm0{,}02$); số nhóm (\texttt{src/cdc.py}) và số mã gốc (Python) là trung bình 20 seed, riêng
+    dòng ``ARI tốt nhất'' là giá trị lớn nhất qua 20 seed; độ lệch tương đối
     tính giữa cột Nhóm và cột Bài báo; ``--'': không có.}
   \label{tab:orl-deviation}
   \footnotesize
@@ -76,7 +77,7 @@ K-means bằng mã gốc vì mã công khai chỉ có CDC.
     CDC & ACC & $\sim0{,}89$ & $0{,}768$ & $0{,}767$ & $13{,}9\%$ \\
     CDC & NMI & $\sim0{,}97$ & $0{,}934$ & $0{,}934$ & $3{,}7\%$ \\
     CDC & ARI & $\sim0{,}89$ & $0{,}742$ & $0{,}730$ & $18{,}0\%$ \\
-    CDC & ARI max & $0{,}9202$ & $0{,}821$ & $0{,}824$ & $10{,}4\%$ \\
+    CDC & ARI tốt nhất & $0{,}9202$ & $0{,}821$ & $0{,}824$ & $10{,}4\%$ \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -95,22 +96,22 @@ hơn nhẹ mã gốc ($0{,}821$). Trên mọi seed, CDC của nhóm tạo ít c�
 phần liên thông của~\eqref{eq:cdc-edge}, còn vòng lặp mã Python tác giả bỏ qua cạnh xuất phát từ
 đỉnh đã gán nhãn.
 
-Cả hai bản CDC trên embedding của nhóm đều thấp hơn rõ so với Hình~5d: ARI trung bình lệch
+Cả hai bản CDC trên embedding của nhóm đều thấp hơn rõ so với Hình~5d của bài báo: ARI trung bình lệch
 $18{,}0\%$ ($0{,}730$ so với $\sim\!0{,}89$) và ARI tốt nhất lệch $10{,}4\%$ ($0{,}824$ so với
 $0{,}9202$). Do bản nhóm và mã gốc đều đạt $\text{ARI}\ge 0{,}95$ trên DS1--DS3 và khớp sát nhau
 trên ORL, phần sai lệch lớn so với bài báo nằm ở đầu vào hoặc thiết lập chứ không ở cài đặt CDC.
 Ngoài việc tìm thừa cụm ($49{,}2$ cụm cho 40 người) làm giảm ACC, nhóm nêu ba nguyên nhân khả dĩ
 (đều là giả thuyết chưa kiểm): (i)~tác giả chạy UMAP bằng MATLAB, khác bản Python của nhóm, trong
-khi Supplementary Table~7 ghi rõ UMAP đổi theo hệ điều hành; (ii)~tham số tạo Hình~5d không được
+khi Supplementary Table~7 ghi rõ UMAP đổi theo hệ điều hành; (ii)~tham số tạo Hình~5d của bài báo không được
 công bố và có thể khác \texttt{main.m}; (iii)~số $0{,}9202$ có thể lấy từ tập lần chạy lớn hơn
 20 seed. Trên cùng 20 embedding, K-means ($40$ cụm) vượt cả hai bản CDC về trung bình
-($\text{ARI}=0{,}812$) lẫn độ ổn định ($\text{std}=0{,}014$ so với $0{,}059$ của CDC nhóm).
+($\text{ARI}=0{,}812$) lẫn độ ổn định (độ lệch chuẩn $0{,}014$ so với $0{,}059$ của CDC nhóm).
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=0.80\columnwidth]{figures/orl_violin.pdf}
   \caption{Phân phối ACC, NMI, ARI trên ORL qua 20 seed (notebook \texttt{02\_orl\_faces.py}).
-    Dấu thoi đen là tâm violin Hình~5d đọc xấp xỉ.}
+    Dấu thoi đen là tâm violin Hình~5d của bài báo, đọc xấp xỉ.}
   \label{fig:orl-violin}
 \end{figure}
 
@@ -130,7 +131,7 @@ ba loài. Nhóm dùng hai biến chiều dài và độ sâu mỏ, bỏ 2 con th
 151, Chinstrap 68, Gentoo 123), rồi chuẩn hóa z-score. Nhãn loài chỉ dùng để đánh giá. Dữ liệu
 hai chiều nên CDC dùng thẳng DCM 2D, không qua UMAP. Bài báo không có tham số cho dữ liệu này,
 nên nhóm báo hai cấu hình CDC: \emph{mặc định} với $k$ ở giữa khoảng gợi ý theo phương trình~9
-của bài ($k\in[7,18]$ khi $n=342$) và $\rho=0{,}9$, và \emph{tốt nhất theo ARI} trên lưới
+của bài ($k\in[7;\,18]$ khi $n=342$) và $\rho=0{,}9$, và \emph{tốt nhất theo ARI} trên lưới
 $k\times\rho$, là mức trần có dùng nhãn. Một điểm thuộc \emph{vùng chồng lấn} nếu trong 10 láng
 giềng gần nhất có con khác loài: 50 mẫu ($15\%$), gồm 24 trong 68 con Chinstrap.
 
@@ -144,7 +145,7 @@ giềng gần nhất có con khác loài: 50 mẫu ($15\%$), gồm 24 trong 68 c
     \toprule
     Phương pháp & ACC & NMI & ARI & Trong & Ngoài \\
     \midrule
-    K-means ($K=3$, 10 init) & $0{,}927$ & $0{,}739$ & $0{,}826$ & $0{,}50$ & $1{,}00$ \\
+    K-means ($K=3$, 10 lần khởi tạo) & $0{,}927$ & $0{,}739$ & $0{,}826$ & $0{,}50$ & $1{,}00$ \\
     CDC mặc định, nhóm & $0{,}447$ & $0{,}022$ & $0{,}003$ & $0{,}34$ & $0{,}47$ \\
     \quad ($k=13,\,\rho=0{,}9$; 2 cụm) & & & & & \\
     CDC tốt nhất, nhóm & $0{,}518$ & $0{,}159$ & $0{,}034$ & $0{,}32$ & $0{,}55$ \\
@@ -157,9 +158,9 @@ giềng gần nhất có con khác loài: 50 mẫu ($15\%$), gồm 24 trong 68 c
   \end{tabular}
 \end{table}
 
-K-means cho cùng một kết quả ở cả 20 seed. Mọi điểm gán sai của K-means nằm trong vùng chồng
+K-means cho cùng một kết quả ở cả 20 seed. Cả 25 điểm gán sai của K-means nằm trong vùng chồng
 lấn: 14 trong 25 điểm gán sai là Chinstrap, loài ít mẫu nhất và nằm giữa hai loài còn lại
-(Adelie 4, Gentoo 7).
+(Adelie 4, Gentoo 7; \texttt{penguins\_results.csv}).
 
 Cả CDC của nhóm (trên 338 vị trí phân biệt sau khi gộp 4 cặp tọa độ trùng) lẫn mã Python gốc đều
 gần như thất bại trên dữ liệu này (Bảng~\ref{tab:penguins}, Hình~\ref{fig:penguins-clusters}). Ở cấu hình mặc định
@@ -168,14 +169,17 @@ $\text{NMI}=0{,}022$, $\text{ARI}=0{,}003$, 2 cụm), dồn 339 trên 342 mẫu 
 độ chính xác ngoài vùng chồng lấn chỉ đạt $0{,}47$ và trong vùng chồng lấn là $0{,}34$. Trên toàn
 lưới 84 cấu hình $k\times\rho$, ARI cao nhất của bản nhóm là $0{,}034$ tại $(k=7,\,\rho=0{,}7)$
 với 4 cụm (trung vị $0{,}000$, số cụm $1$--$4$), thấp hơn nhẹ so với trần $0{,}080$ (6 cụm, phạm
-vi $1$--$8$) của mã Python tác giả. Trên 84 cấu hình, bản nhóm ra ít cụm hơn mã gốc ở 23, bằng ở 56 và nhiều hơn ở 5. Nhóm đã cô lập
-và kiểm chứng hai nguyên nhân (notebook~\texttt{04\_new\_dataset.py}): (i)~4 cặp tọa độ trùng không
-được gộp trong mã gốc là nguyên nhân chính tạo đỉnh $\text{ARI}=0{,}080$ tại $(k=9,\,\rho=0{,}7)$
-— khi chạy nguyên hàm mã gốc trên 338 vị trí đã gộp, tại $(9;\,0{,}7)$ nó cho kết quả trùng tuyệt
-đối với bản nhóm ($4$ cụm, $\text{ARI}=0{,}021$) và ARI trần trên cả 84 cấu hình tụt xuống còn
-$0{,}025$; (ii)~giữ nguyên mặt nạ đã gộp của nhóm nhưng thay thành phần liên thông bằng vòng lặp
-không mở rộng đỉnh đã gán nhãn làm ARI trần tăng nhẹ từ $0{,}034$ lên $0{,}045$ và giảm số cấu hình
-lệch cụm xuống còn ít hơn ở 13, bằng ở 63 và nhiều hơn ở 8. Ba loài chạm nhau liên tục theo từng cặp; các điểm trong vùng tiếp
+vi $1$--$8$) của mã Python tác giả. Trên 84 cấu hình, bản nhóm ra ít cụm hơn mã gốc ở 23, bằng ở 56 và nhiều hơn ở 5. Thử nghiệm cô lập (notebook~\texttt{04\_new\_dataset.py},
+\texttt{penguins\_isolation.csv}) cho thấy đỉnh $0{,}080$ của mã gốc không phải ưu thế ổn định:
+(i)~chạy nguyên hàm mã gốc trên 338 vị trí đã gộp (xếp theo thứ tự của \texttt{np.unique}) thì tại
+$(k=9,\,\rho=0{,}7)$ được 4 cụm, $\text{ARI}=0{,}021$, trùng bản nhóm; hai bản trùng nhau ở 71 trên
+84 cấu hình và ARI trần còn $0{,}025$; (ii)~mã gốc nối điểm theo thứ tự hàng, nên khi hoán vị ngẫu
+nhiên thứ tự 338 vị trí 20 lần (seed~0) ở $(9;\,0{,}7)$, ARI dao động từ $0{,}012$ đến $0{,}619$
+(trung vị $0{,}044$; \texttt{penguins\_reference\_cdc\_order.csv}). Như vậy đỉnh $0{,}080$ đến
+từ một thứ tự hàng cụ thể cộng với 4 cặp trùng (đã kiểm chứng), còn bản nhóm bất biến với thứ tự;
+(iii)~giữ mặt nạ đã gộp của nhóm nhưng thay thành phần liên thông bằng vòng lặp không mở rộng đỉnh
+đã gán nhãn làm ARI trần tăng nhẹ từ $0{,}034$ lên $0{,}045$, và số cấu hình ít cụm hơn, bằng,
+nhiều cụm hơn mã gốc đổi thành 13, 63 và 8. Ba loài chạm nhau liên tục theo từng cặp; các điểm trong vùng tiếp
 giáp vẫn có láng giềng bao quanh từ loài kế cận nên nhận DCM thấp và trở thành điểm nội bộ, khiến
 đồ thị nội bộ nối xuyên loài. Kết quả cho thấy giả định ``khe giữa các cụm đủ rộng để tạo hàng rào
 biên khép kín'' của CDC không thỏa mãn trên dữ liệu tự nhiên chồng lấn liên tục, trong khi K-means

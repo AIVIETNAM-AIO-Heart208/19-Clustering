@@ -17,7 +17,7 @@ trên môi trường Python~3.13.9 (\texttt{numpy 2.5.5}, \texttt{scipy 1.18.1},
 \texttt{scikit-learn 1.10.0}, \texttt{umap-learn 0.6.0}). K-means và DBSCAN dùng
 \texttt{scikit-learn} (\texttt{src/baselines.py}). Mọi thực nghiệm được đóng gói thành bốn
 notebook marimo chạy sạch bằng \emph{Run All}, ghi nhận bằng \emph{Weights \& Biases} (W\&B),
-và đánh giá đồng nhất bằng ba độ đo có nhãn: ACC (ghép nhãn Hungarian), NMI (chuẩn hóa trung bình
+và đánh giá đồng nhất bằng ba độ đo có nhãn: ACC (ghép cụm với lớp bằng thuật toán Hungarian), NMI (chuẩn hóa trung bình
 nhân theo Supplementary Note~3~\cite{peng2022supp}) và ARI. Với các bảng đối chứng ``mã gốc'',
 nhóm gọi nguyên trạng hàm \texttt{cdc\_cluster} trong \texttt{Toolkit/Python/cdc.py} (commit
 \texttt{8569c6a}~\cite{peng2022toolkit}, kiểm tra SHA-256) qua \texttt{scripts/run\_reference\_cdc.py},
@@ -25,7 +25,7 @@ tách biệt hoàn toàn khỏi mã nguồn cài đặt của nhóm. Nhóm lưu 
 là bản \emph{Python} công khai của tác giả, phân biệt với bản \emph{MATLAB} chỉ được khảo sát
 tĩnh ở Mục~\ref{sec:cdc-method}.
 
-\subsection{Dữ liệu tổng hợp DS1--DS3 (Hình 1)}
+\subsection{Dữ liệu tổng hợp DS1--DS3 (Hình 1 của bài báo)}
 \label{sec:exp-synthetic}
 
 \textbf{Thiết lập.} Ba bộ dữ liệu tổng hợp DS1 (999 điểm, 974 vị trí phân biệt do 25 cặp trùng
@@ -47,15 +47,15 @@ gốc từ kho dữ liệu của tác giả~\cite{peng2022toolkit}. Cấu hình 
   \item \textbf{LGC~\cite{wang2018lgc}:} nhóm không truy cập được toàn văn IEEE
         (\texttt{10.1109/TCYB.2017.2695218}) để xác minh công thức chuẩn hóa lực tổng hợp cục bộ
         (LRF), biểu thức chính xác của CE/CO, quy tắc ngưỡng chia điểm trong/biên, thuật toán nối
-        có suy giảm (\emph{damping} / CLA) và tham số mà bài CDC đã dùng trong Hình~1. Do đó nhóm
+        có suy giảm (\emph{damping}, thuật toán CLA của cùng nhóm tác giả LGC) và tham số mà bài CDC đã dùng trong Hình~1. Do đó nhóm
         để trống cột LGC thay vì gắn tên LGC cho một cài đặt phỏng đoán.
 \end{itemize}
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=0.93\textwidth]{figures/fig1_synthetic_grid.pdf}
-  \caption{Tái hiện Hình~1 trên DS1--DS3 (notebook \texttt{01\_synthetic.py}). Mỗi hàng giữ cùng
-    hệ trục và tỉ lệ hình học \emph{equal}. Dấu $\times$ biểu diễn điểm nhiễu của DBSCAN; cột LGC
+  \caption{Tái hiện Hình~1 của bài báo trên DS1--DS3 (notebook \texttt{01\_synthetic.py}). Mỗi hàng giữ cùng
+    hệ trục và tỉ lệ hai trục bằng nhau. Dấu $\times$ biểu diễn điểm nhiễu của DBSCAN; cột LGC
     để trống vì thiếu toàn văn xác minh công thức LRF/CE/CO và quy tắc nối.}
   \label{fig:synthetic-grid}
 \end{figure*}
@@ -103,13 +103,13 @@ thành 11 cụm.
 Phân tích bảng tiếp liên từng lớp trên DS2 (459 điểm, 6 lớp) cho thấy rõ hành vi mà độ đo tổng hợp
 che lấp: K-means tách được cặp nối yếu (Lớp~5--6) nhưng cắt đôi cụm vòng (Lớp~2) và gộp một nửa vào
 cụm đảo (Lớp~3); CDP tách được Lớp~5 nhưng cắt Lớp~6 làm hai, không tìm ra cụm thưa 20 điểm
-(Lớp~4) và gộp cụm thưa cùng cụm đảo vào cụm vòng; DBSCAN (oracle) giữ được năm cụm dày nhưng đánh
-nhiễu toàn bộ 20 điểm của cụm thưa (ARI vẫn đạt $0{,}9949$). CDC của nhóm tách hoàn hảo cặp nối yếu
+(Lớp~4) và gộp cụm thưa cùng cụm đảo vào cụm vòng; DBSCAN (oracle) giữ được năm cụm dày nhưng coi
+toàn bộ 20 điểm của cụm thưa là nhiễu (ARI vẫn đạt $0{,}9949$). CDC của nhóm tách hoàn hảo cặp nối yếu
 (Lớp~5, 6), giữ nguyên vẹn cụm vòng (Lớp~2) và cụm đảo (Lớp~3), và giữ liền mạch toàn bộ 20 điểm
 cụm thưa (Lớp~4), nhưng có 3 cạnh nối giữa cụm thưa (Lớp~4) và cụm dày kế cận (Lớp~1), tạo thành
 5 cụm ($\text{ACC}=0{,}9564$, $\text{ARI}=0{,}9520$).
 
-\textbf{Phân tích sai lệch với mã Python công khai của tác giả.} Vì Hình~1 không công bố số liệu
+\textbf{Phân tích sai lệch với mã Python công khai của tác giả.} Vì Hình~1 của bài báo không công bố số liệu
 độ đo, Bảng~\ref{tab:synthetic-deviation} đối chiếu trực tiếp cài đặt nhóm với bản Python công khai
 của tác giả (\texttt{synthetic\_reference\_cdc.csv}). Hai sai lệch đáng chú ý đều đã được cô lập và
 kiểm chứng nguyên nhân gốc:
@@ -125,7 +125,7 @@ kiểm chứng nguyên nhân gốc:
         tồn tại chính xác 3 cạnh nối giữa cụm thưa Lớp~4 (bán kính lên tới $4{,}3204$) và Lớp~1:
         $d = 4{,}9176 \le 4{,}3204 + 0{,}6042 = 4{,}9245$, $d = 5{,}4739 \le 4{,}3204 + 1{,}1543 =
         5{,}4747$ và $d = 4{,}4402 \le 3{,}8402 + 0{,}6000 = 4{,}4402$. Thử nghiệm cô lập chứng minh:
-        (i) thay ngưỡng cắt từ 307 sang 308 điểm nội bộ như chỉ số lệch 1 của Python tác giả nhưng
+        (i) thay ngưỡng cắt từ 307 sang 308 điểm nội bộ như lỗi lệch một chỉ số (\emph{off-by-one}) của bản Python tác giả nhưng
         giữ thành phần liên thông đúng vẫn cho 5 cụm ($\text{ARI}=0{,}9520$); ngược lại, (ii) giữ
         nguyên 307 điểm nội bộ và bán kính của nhóm nhưng thay bước nối bằng vòng lặp theo thứ tự
         hàng chỉ mở rộng đỉnh chưa có nhãn (\texttt{if cluster[i] == 0}) của mã Python tác giả cho
@@ -139,7 +139,7 @@ kiểm chứng nguyên nhân gốc:
 
 \begin{table}[t]
   \centering
-  \caption{Đối chiếu CDC nhóm với mã Python công khai của tác giả trên DS1--DS3 (Hình~1 chỉ công
+  \caption{Đối chiếu CDC nhóm với mã Python công khai của tác giả trên DS1--DS3 (Hình~1 của bài báo chỉ công
     bố đồ họa; $\Delta = \text{Nhóm} - \text{Mã gốc}$).}
   \label{tab:synthetic-deviation}
   \footnotesize
@@ -174,7 +174,7 @@ và giữ nguyên bước hợp nhất tập rời (\emph{Union-Find}) cùng bư
 \begin{figure*}[t]
   \centering
   \includegraphics[width=0.92\textwidth]{figures/ds2_radius_ablation.pdf}
-  \caption{Ablation bán kính trên DS2 (notebook \texttt{03\_radius\_ablation.py}). (a)~CDC chuẩn
+  \caption{Cắt bỏ bán kính trên DS2 (notebook \texttt{03\_radius\_ablation.py}). (a)~CDC chuẩn
     với $r_i$ địa phương; (b)~biến thể dùng hằng số $r_{\mathrm{med}}=0{,}8322$ làm cụm thưa vỡ
     thành 12 mảnh rời; (c)~bản đồ cạnh thay đổi trên cùng mặt nạ nội bộ/biên cố định.}
   \label{fig:radius-ablation}
@@ -182,7 +182,7 @@ và giữ nguyên bước hợp nhất tập rời (\emph{Union-Find}) cùng bư
 
 \begin{table}[t]
   \centering
-  \caption{Ablation bán kính trên DS2 (307 nội bộ, 152 biên): CDC chuẩn ($r_i$ địa phương) và
+  \caption{Cắt bỏ bán kính trên DS2 (307 nội bộ, 152 biên): CDC chuẩn ($r_i$ địa phương) và
     các mốc bán kính hằng ($Q_{25}$--$Q_{90}$); ``Thưa'' là số mảnh của cụm thưa Lớp~4.}
   \label{tab:radius-ablation}
   \footnotesize
@@ -216,7 +216,7 @@ qua các mốc hằng số từ $Q_{25}$ đến $Q_{90}$, hai quy luật nổi b
         thưa vẫn vỡ thành 8 mảnh; chỉ tới $Q_{90}$ ($1{,}9268$) cụm thưa mới liền 1 khối thì 461
         cạnh xuyên lớp đã gộp cả vòng--đảo lẫn cặp nối yếu Lớp~5--6 (4 cụm, ARI tụt còn $0{,}7658$).
   \item \textbf{Nghịch lý độ đo ARI tại $Q_{25}$--$Q_{50}$:} ARI tăng $+0{,}0432$ (lên $0{,}9952$)
-        dù cụm thưa bị phá nát, vì cắt 3 cạnh xuyên lớp gỡ bỏ lỗi gộp $92 \times 20 = 1840$ cặp điểm
+        dù cụm thưa vỡ thành 12 mảnh, vì cắt 3 cạnh xuyên lớp gỡ bỏ lỗi gộp $92 \times 20 = 1840$ cặp điểm
         giữa Lớp~1 và Lớp~4, lấn át việc mất $\le 190$ cặp cùng cụm của cụm thưa 20 điểm.
 \end{itemize}
 Thí nghiệm khẳng định bán kính địa phương $r_i$ là cơ chế thiết yếu để thoát khỏi thế khó bán kính

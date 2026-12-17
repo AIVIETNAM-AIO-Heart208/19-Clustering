@@ -1,5 +1,5 @@
 % Biên dịch từ report/ bằng XeLaTeX với font có tiếng Việt.
-% Cần amsmath, amssymb, url và graphicx để dựng công thức, nguồn và hình vector.
+% Cần amsmath, amssymb, url và graphicx để dựng công thức, nguồn và hình vectơ.
 % Các khóa trích dẫn tương ứng với report/references.bib.
 \section{Phương pháp CDC}\label{sec:cdc-method}
 Cho $X=(x_1,\ldots,x_n)$ với $x_i\in \mathbb{R}^d$ là tọa độ làm việc sau tiền xử lý nếu có. CDC \cite{peng2022cdc} phân hoạch $n$ mẫu bằng khoảng cách Euclid $\delta$ mà không cần cấp trước số cụm. Bài báo không phát biểu một hàm mục tiêu tối ưu hóa toàn cục cho CDC; thay vào đó, phân hoạch được xác định tường minh qua một quy trình hình học ba giai đoạn (tách điểm nội bộ/biên, dựng đồ thị liên thông nội bộ và gán nhãn biên). Ký hiệu $I$ và $B$ chỉ tập điểm nội bộ (còn gọi là điểm trong) và tập điểm biên. Bảng~\ref{tab:cdc-notation} thống nhất toàn bộ ký hiệu toán học dùng trong chương này (tránh trùng ký hiệu $d$ và $B$ trong bài gốc), còn Hình~\ref{fig:cdc-pipeline} trình bày tổng thể luồng dữ liệu.
@@ -18,7 +18,7 @@ $X, N, n, d$ & Tập tọa độ làm việc; số hàng gốc $N$, số vị tr
 $\delta, k, N_i$ & Khoảng cách Euclid $\delta \ge 0$; số láng giềng $2 \le k < n$; tập $k$ láng giềng của $i$ (bỏ tâm) \\
 $\theta_{i,t}, a_{i,t}$ & Góc đã sắp trong $[0, 2\pi)$ và $k$ khoảng góc tuần hoàn liên tiếp ($\sum_t a_{i,t} = 2\pi$) \\
 $W_i, D_i$ & Phương sai khoảng góc thô ($W_i \ge 0$) và độ đo DCM chuẩn hóa ($D_i \in [0, 1]$ trong 2D) \\
-$\tau, \rho$ & Ngưỡng DCM trực tiếp ($\tau$) và tỷ lệ điểm nội bộ mục tiêu ($\rho \in (0, 1)$) \\
+$\tau, \rho$ & Ngưỡng DCM trực tiếp ($\tau$) và tỉ lệ điểm nội bộ mục tiêu ($\rho \in (0, 1)$); $\rho$ là tham số \emph{ratio}, $\tau$ là $T_{\mathrm{DCM}}$ của bài báo \\
 $I, B, m, b$ & Tập chỉ số điểm nội bộ ($m = |I|$) và điểm biên ($b = |B|$, $m + b = n$) \\
 $r_i, G, E_G, e$ & Bán kính với tới của $i \in I$; đồ thị nội bộ $G=(I, E_G)$ và số cạnh $e = |E_G|$ \\
 $v_{i,h}, S_d, f_i$ & Độ đo phẳng đơn hình thứ $h$ trên bao lồi ($h = 1,\ldots,f_i$) và diện tích mặt cầu đơn vị $S_d$ \\
@@ -50,7 +50,7 @@ Cận dưới bằng 0 khi các khoảng bằng nhau. Cận trên của $W_i$ l�
 \label{fig:cdc-dcm}
 \end{figure}
 
-Dùng ngưỡng $\tau$ để chia $I=\{i:D_i\le\tau\}$ và $B=\{i:D_i>\tau\}$ theo thuật toán 1 của phụ lục \cite{peng2022supp}. Khi dùng tỷ lệ nội bộ mục tiêu $\rho$, có thể chọn theo thứ hạng và ghi quy tắc xử lý hòa. Dữ liệu thưa thường có vùng $k$ láng giềng gần nhất (KNN, \emph{$k$-nearest neighbors}) rộng hơn, vì $k$ cố định. Nếu vùng này vươn sang cụm khác, phép đo hướng vẫn chịu tác động từ cách lấy mẫu.
+Dùng ngưỡng $\tau$ để chia $I=\{i:D_i\le\tau\}$ và $B=\{i:D_i>\tau\}$ theo thuật toán 1 của phụ lục \cite{peng2022supp}. Khi dùng tỉ lệ nội bộ mục tiêu $\rho$, có thể chọn theo thứ hạng và ghi quy tắc xử lý hòa. Dữ liệu thưa thường có vùng $k$ láng giềng gần nhất (KNN, \emph{$k$-nearest neighbors}) rộng hơn, vì $k$ cố định. Nếu vùng này vươn sang cụm khác, phép đo hướng vẫn chịu tác động từ cách lấy mẫu.
 
 \subsection{Đồ thị nội bộ và nhãn cuối}
 Với $i\in I$, đặt bán kính bằng khoảng cách tới mẫu biên gần nhất. Xét cạnh giữa hai mẫu nội bộ phân biệt theo
@@ -85,8 +85,8 @@ Bảng~\ref{tab:cdc-pseudocode} tóm tắt giả mã quy trình CDC~2D mà nhóm
 \textbf{3.} Tính góc $\theta_{i,t} \in [0,2\pi)$, khoảng góc tuần hoàn $a_{i,t}$ và $D_i \in [0,1]$ theo~\eqref{eq:cdc-dcm} với tổng bù sai số \texttt{fsum}.\\
 \textbf{4.} Chia $I, B$: chọn $m=\lfloor n\rho\rfloor$ vị trí có $D_i$ nhỏ nhất (chế độ $\rho$, phá hòa từ điển) hoặc $I=\{i:D_i\le\tau\}$ (chế độ $\tau$); báo lỗi nếu $I=\emptyset$ hoặc $B=\emptyset$.\\
 \textbf{5.} Với mỗi $i \in I$, tính bán kính $r_i = \min_{q\in B}\delta(x_i, x_q)$ theo~\eqref{eq:cdc-radius}.\\
-\textbf{6.} Xét mọi cặp $i < j$ trong $I$: nếu $\delta(x_i,x_j) \le r_i + r_j$ theo~\eqref{eq:cdc-edge}, hợp nhất bằng Union-Find; đánh số thành phần $1,\ldots,L$ theo tọa độ nội bộ nhỏ nhất.\\
-\textbf{7.} Với mỗi $q \in B$, sao nhãn của điểm $j^\star \in I$ gần nhất (phá hòa từ điển), rồi ánh xạ nhãn ngược về đủ $N$ hàng gốc.\\
+\textbf{6.} Xét mọi cặp $i < j$ trong $I$: nếu $\delta(x_i,x_j) \le r_i + r_j$ theo~\eqref{eq:cdc-edge}, hợp nhất bằng cấu trúc tập rời (\emph{Union-Find}); đánh số thành phần $1,\ldots,L$ theo tọa độ nội bộ nhỏ nhất.\\
+\textbf{7.} Với mỗi $q \in B$, sao chép nhãn của điểm $j^\star \in I$ gần nhất (phá hòa từ điển), rồi ánh xạ nhãn ngược về đủ $N$ hàng gốc.\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -99,7 +99,7 @@ D_i&=\frac{f_i\sum_{h=1}^{f_i}(v_{i,h}-\bar v_i)^2}
 {(f_i-1)S_d^2}.
 \label{eq:cdc-hull}
 \end{align}
-Trong đó $\bar v_i$ là trung bình các $v_{i,h}$ và $S_d=2\pi^{d/2}/\Gamma(d/2)$ là diện tích mặt cầu đơn vị. Công thức~\eqref{eq:cdc-hull} viết gọn phép bù đều ở (21) của \cite{peng2022cdc}, vì hiệu chỉnh triệt tiêu khi trừ trung bình. Phương trình (19) in cả $\Gamma(d-1)=(d-2)!$ và $(d-1)!$. Độ đo đơn hình chiều $d-1$ dùng mẫu số $(d-1)!=\Gamma(d)$. Phân tích thành phần chính (PCA) và UMAP \cite{mcinnes2018umap}, phương pháp dựa trên lân cận, có thể giảm số chiều đầu vào.
+Trong đó $\bar v_i$ là trung bình các $v_{i,h}$ và $S_d=2\pi^{d/2}/\Gamma(d/2)$ là diện tích mặt cầu đơn vị. Công thức~\eqref{eq:cdc-hull} viết gọn phép bù đều ở (21) của \cite{peng2022cdc}, vì hiệu chỉnh triệt tiêu khi trừ trung bình. Phương trình (19) của bài báo in cả $\Gamma(d-1)=(d-2)!$ và $(d-1)!$. Độ đo đơn hình chiều $d-1$ dùng mẫu số $(d-1)!=\Gamma(d)$. Phân tích thành phần chính (PCA) và UMAP \cite{mcinnes2018umap}, phương pháp dựa trên lân cận, có thể giảm số chiều đầu vào.
 
 Tác giả đề xuất khoảng $k$ theo kích thước mẫu và ngưỡng 2D dựa trên mạng Delaunay. Sau khi lọc tam giác xuyên cụm theo quan hệ KNN, ước lượng số điểm biên là $\widehat b=2V-F-2C$, với $V$ đỉnh, $F$ tam giác giữ lại và $C$ miền liên thông không lỗ trong mô hình lý tưởng. Chọn ngưỡng từ đuôi trên của thứ hạng DCM.
 
@@ -136,7 +136,7 @@ LGC~\cite{wang2018lgc}
 \end{tabular}
 \end{table}
 
-Với CDC, nhóm suy ra cận trong bảng từ cách sắp toàn bộ khoảng cách để chọn $k$ láng giềng cho từng điểm. Sắp góc sau KNN tốn $O(nk\log k)$. Quét bán kính và gán biên tốn $O(m(n-m))$, còn kiểm tra mọi cặp nội bộ tốn $O(m^2)$. Bộ nhớ giả định giữ bảng KNN và quét khoảng cách theo từng lượt. Hợp nhất các tập rời ngay khi gặp cạnh giúp bỏ hạng $e$ khi chỉ cần nhãn. Chỉ mục k-d có thể giảm thời gian tìm KNN trong điều kiện thuận lợi, còn phép duyệt mọi cặp nội bộ vẫn giữ chi phí bậc hai theo $m$.
+Với CDC, nhóm suy ra cận trong bảng từ cách sắp toàn bộ khoảng cách để chọn $k$ láng giềng cho từng điểm. Sắp góc sau KNN tốn $O(nk\log k)$. Quét bán kính và gán biên tốn $O(m(n-m))$, còn kiểm tra mọi cặp nội bộ tốn $O(m^2)$. Bộ nhớ giả định giữ bảng KNN và quét khoảng cách theo từng lượt. Hợp nhất các tập rời ngay khi gặp cạnh giúp bỏ hạng $e$ khi chỉ cần nhãn. Chỉ mục cây $k$ chiều (KD-tree) có thể giảm thời gian tìm KNN trong điều kiện thuận lợi, còn phép duyệt mọi cặp nội bộ vẫn giữ chi phí bậc hai theo $m$.
 
 K-means dùng $L$ tâm được cấp trước và thực hiện $t$ vòng lặp Lloyd. Cận bộ nhớ của nhóm giả định gán nhãn mà không lưu ma trận khoảng cách tới mọi tâm. Với DBSCAN, cận trung bình dựa trên mô hình truy vấn không gian của bài gốc khi chỉ mục làm việc hiệu quả và vùng truy vấn thường trả ít láng giềng. Quét trực tiếp từng vùng dẫn đến cận bậc hai trong bảng.
 

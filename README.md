@@ -33,7 +33,7 @@ Phép biến đổi, xử lý giá trị thiếu và quy ước độ đo: [data
 | [Phân tích phê bình](docs/critical_analysis.md) | Bằng chứng, hạn chế kỹ thuật và hướng mở |
 | [Đặc tả triển khai](docs/implementation_spec.md) | Hợp đồng đầu vào, quy tắc tái hiện và ca kiểm thử |
 
-Chạy kiểm chứng toán học và bộ kiểm thử tự động từ thư mục gốc:
+Chạy kiểm chứng toán học và bộ kiểm thử tự động từ thư mục gốc, sau khi cài đặt (mục dưới) và chạy notebook 01 hoặc `scripts/run_synthetic_baselines.py` một lần để tải DS1 về `data/`:
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/verify_mathematics.py --ds1 data/synthetic/DS1.txt
@@ -76,7 +76,7 @@ Script tải hàm `cdc_cluster` trong `Toolkit/Python/cdc.py` của repo [ZPGuiG
 
 ## Bản Colab và đồng bộ W&B
 
-Giảng viên cho phép dùng Google Colab thay Molab khi tài khoản Molab còn chờ duyệt, nên bảng ở mục dưới ghi link Colab ở vị trí link Molab. Bốn bản `.ipynb` trong `notebooks/colab/` được xuất từ notebook marimo và giữ sẵn toàn bộ output/hình vẽ của lần chạy gần nhất. Trên Colab, chọn *Runtime → Run all*; ô đầu tiên tự tải repo và cài thư viện (riêng `02_orl_faces.ipynb` mất khoảng 4–5 phút ở lần chạy đầu trên Colab do tải 400 ảnh ORL và chạy 20 seed UMAP đơn luồng). Để xuất lại mà không tạo run W&B trùng lặp:
+Theo thông báo của giảng viên ngày 06/12/2026, nhóm chưa được duyệt tài khoản Molab thì xuất bản notebook trên Google Colab, nên bảng ở mục dưới ghi link Colab ở vị trí link Molab. Bốn bản `.ipynb` trong `notebooks/colab/` được xuất từ notebook marimo và giữ sẵn toàn bộ output/hình vẽ của lần chạy gần nhất. Trên Colab, chọn *Runtime → Run all*; ô đầu tiên tự tải repo và cài thư viện (riêng `02_orl_faces.ipynb` mất khoảng 4–5 phút ở lần chạy đầu trên Colab do tải 400 ảnh ORL và chạy 20 seed UMAP đơn luồng). Để xuất lại mà không tạo run W&B trùng lặp:
 
 ```powershell
 $env:WANDB_MODE = "disabled"

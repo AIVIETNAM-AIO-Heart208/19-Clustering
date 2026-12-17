@@ -8,7 +8,7 @@
 \subsection{Bằng chứng thực nghiệm}
 \label{sec:critique-evidence}
 
-\textbf{Dữ liệu tổng hợp.} Hình~1 của bài so CDC với bốn phương pháp trên DS1--DS3 chỉ bằng hình,
+\textbf{Dữ liệu tổng hợp.} Hình~1 của bài báo so CDC với bốn phương pháp trên DS1--DS3 chỉ bằng hình,
 không kèm độ đo và không công bố tham số của các phương pháp đối chứng. Nhóm tự chạy K-means và
 DBSCAN, chọn tham số DBSCAN theo ARI cao nhất so với nhãn thật. Kết quả cho thấy độ đo tổng hợp
 không phản ánh đúng khó khăn mà bài báo nhắm tới. Trên DS2, DBSCAN tốt nhất đạt ARI $0{,}995$
@@ -31,7 +31,7 @@ phương pháp đối chứng trên UMAP 2D và báo cáo cả giá trị tốt 
 \textbf{ORL.} Với ORL, bài báo chỉ ghi đặc trưng Gabor là đầu vào phân cụm. Bài không ghi số
 lần chạy, seed, tham số CDC, cũng không nói có dùng UMAP, và Supplementary Table~7 không có dòng
 ORL. Chỉ mã công khai của tác giả \cite{peng2022toolkit} cho thấy CDC chạy sau PCA 80 chiều và
-UMAP 2D; nhóm dùng cấu hình này nhưng không chắc đó đúng là cấu hình đã tạo Hình~5d. Hình~5d là
+UMAP 2D; nhóm dùng cấu hình này nhưng không chắc đó đúng là cấu hình đã tạo Hình~5d của bài báo. Hình này là
 biểu đồ violin (\emph{violin plot}, vẽ phân phối của nhiều lần chạy); số duy nhất trong văn bản là
 ARI tốt nhất $0{,}9202$. Phụ lục còn ghi UMAP cho kết quả khác nhau giữa Windows và macOS dù
 cùng tham số (Supplementary Table~7), nên không thể tái hiện chính xác từng số.
@@ -40,7 +40,7 @@ Nhóm chạy K-means 20 seed trên hai đầu vào. Trên đặc trưng Gabor, t
 $0{,}720$, $0{,}859$, $0{,}607$. So với tâm violin K-means của bài ($\sim\!0{,}65$,
 $\sim\!0{,}89$, $\sim\!0{,}62$), độ lệch tương đối là $10{,}8\%$, $3{,}5\%$ và $2{,}1\%$, đều
 nằm trong độ rộng violin của bài. Trên embedding UMAP theo mã gốc, K-means đạt ACC $0{,}858$ và
-ARI $0{,}812$, trong khi tâm violin của CDC là ACC $\sim\!0{,}89$ và ARI $\sim\!0{,}89$. Nếu Hình~5d
+ARI $0{,}812$, trong khi tâm violin của CDC là ACC $\sim\!0{,}89$ và ARI $\sim\!0{,}89$. Nếu Hình~5d của bài báo
 dùng cấu hình như mã gốc thì giả thuyết của nhóm là phần lớn khoảng cách giữa CDC và K-means trong
 hình đến từ bước UMAP, không phải từ CDC. Nhóm đã chạy hàm CDC công khai của tác giả trên cùng 20
 embedding: ARI trung bình $0{,}742$, thấp hơn K-means trên cùng embedding ($0{,}812$) và thấp hơn
@@ -61,14 +61,15 @@ bằng chỉ số Jaccard (kích thước phần giao chia cho phần hợp củ
 \begin{itemize}
   \item \textbf{ORL, $k = 5$.} Độ thuần láng giềng tăng từ $0{,}886$ trên đặc trưng Gabor lên
         $0{,}897$ sau PCA 80 chiều và $0{,}931$ trên UMAP 2D, trung bình 20 seed. Giữa seed 0
-        và các seed còn lại, tập láng giềng trên UMAP chỉ trùng $0{,}662$. Khoảng một phần ba
-        láng giềng thay đổi theo seed. Thực nghiệm CDC trên cùng 20 seed xác nhận biến động lớn
+        và các seed còn lại, tập láng giềng trên UMAP chỉ trùng $0{,}662$ (Jaccard), tức trung bình
+        $23\%$ láng giềng bị thay khi đổi seed. Thực nghiệm CDC trên cùng 20 seed xác nhận biến động lớn
         này: ARI của CDC nhóm dao động từ $0{,}588$ đến $0{,}824$ (độ lệch chuẩn $0{,}059$, gấp
         hơn bốn lần độ lệch chuẩn $0{,}014$ của K-means trên cùng embedding).
-  \item \textbf{Palmer Penguins, $k = 13$.} DCM không đổi khi co giãn đều mọi trục, như đã
-        nêu ở Mục~\ref{sec:cdc-method}. Chuẩn hóa z-score (trừ trung bình rồi chia độ lệch chuẩn của từng
+  \item \textbf{Palmer Penguins, $k = 13$.} DCM không đổi khi co giãn đều mọi trục, vì
+        \eqref{eq:cdc-dcm} chỉ dùng góc giữa các hướng. Chuẩn hóa z-score (trừ trung bình rồi chia độ lệch chuẩn của từng
         biến) lại co giãn mỗi trục một hệ số. Tập
-        láng giềng trước và sau chuẩn hóa chỉ trùng $0{,}525$. K-means trên cùng hai đầu vào
+        láng giềng trước và sau chuẩn hóa chỉ trùng $0{,}525$ (Jaccard), tức trung bình $32\%$
+        láng giềng bị thay. K-means trên cùng hai đầu vào
         cho ARI $0{,}572$ và $0{,}826$. Bài báo ghi ``chuẩn hóa đặc trưng'' cho dữ liệu UCI
         nhưng không nói cách chuẩn hóa. Đây là một biến chưa được kiểm soát trong so sánh.
   \item \textbf{Điểm trùng tọa độ.} DS1 có 25 cặp điểm trùng, nên vectơ hướng tới láng giềng
@@ -114,16 +115,18 @@ Mục~\ref{sec:critique-evidence} và Mục~\ref{sec:critique-preprocessing}.
       $0{,}607$ lên $0{,}812$, còn CDC nhóm và CDC gốc trên cùng embedding chỉ đạt $0{,}730$ và
       $0{,}742$ (Mục~\ref{sec:critique-evidence}). \\
     Hạn chế 2 & Lỗi nhận diện biên lan qua các bước sau; một ngưỡng toàn cục khó hợp với cả
-      cụm dày lẫn cụm thưa. & Discussion của bài; phân tích cơ chế biên ở đầu chương. \\
+      cụm dày lẫn cụm thưa. & Phần Thảo luận (\emph{Discussion}) của bài. DS2: cụm thưa có bán
+      kính tới $4{,}32$ nên 3 cạnh vượt qua lớp biên thưa và gộp nó với cụm dày kế bên
+      (Mục~\ref{sec:exp-synthetic}). \\
     Hạn chế 3 & DCM nhiều chiều theo (19)--(23) của bài có thể xếp thứ tự ngược với góc khối
       thật; khi tâm nằm ngoài bao lồi của các hướng, phép chia mặt cầu mất cơ sở hình học. &
-      Ví dụ 3D của nhóm ở đầu chương: DCM phẳng là $0{,}000518$ vs $0{,}000200$, ngược thứ tự
-      góc khối $0{,}027778$ vs $0{,}074526$; ví dụ góc phần tám thứ nhất (gốc ngoài bao lồi,
+      Ví dụ 3D của nhóm ở đầu mục này: DCM phẳng là $0{,}000518$ so với $0{,}000200$, ngược thứ
+      tự góc khối $0{,}027778$ so với $0{,}074526$; ví dụ góc phần tám thứ nhất (gốc ngoài bao lồi,
       $w_4=-1{,}3660$, bỏ trống $7/8$ mặt cầu) vẫn cho $\text{DCM}=0{,}001285$. \\
     \midrule
     Giả định 1 & Các đặc trưng cùng thang đo. Hợp lý khi mọi chiều cùng đơn vị (tọa độ, ảnh
       nhúng); yếu khi các biến khác đơn vị, vì cách chuẩn hóa quyết định tập láng giềng. &
-      Penguins: chuẩn hóa z-score làm đổi gần một nửa tập 13 láng giềng (Jaccard $0{,}525$). \\
+      Penguins: chuẩn hóa z-score thay trung bình $32\%$ trong 13 láng giềng (Jaccard $0{,}525$). \\
     Giả định 2 & Láng giềng gần nhất phần lớn cùng cụm. Hợp lý khi khe giữa các cụm rộng hơn
       khoảng cách láng giềng trong cụm; yếu ở vùng chồng lấn của dữ liệu tự nhiên. & DS2: cầu nối
       rộng $0{,}69$, gần trung vị khoảng cách láng giềng $0{,}48$. Penguins: $15\%$ mẫu có láng
@@ -133,7 +136,7 @@ Mục~\ref{sec:critique-evidence} và Mục~\ref{sec:critique-preprocessing}.
       hoặc đo lặp, khi đó góc không xác định. & DS1: 25 cặp trùng; Penguins: 4 cặp trùng sau
       làm tròn đến $0{,}1$ mm. \\
     Giả định 4 & Phép nhúng giữ được láng giềng. Hợp lý khi nhúng ổn định giữa các lần chạy;
-      yếu với UMAP vì kết quả đổi theo seed và theo hệ điều hành. & ORL: một phần ba láng giềng
+      yếu với UMAP vì kết quả đổi theo seed và theo hệ điều hành. & ORL: trung bình $23\%$ láng giềng
       đổi theo seed (Jaccard $0{,}662$); Supplementary Table~7. \\
     \midrule
     Hướng mở 1 & So sánh trong cùng một không gian và chọn tham số không dùng nhãn: chạy mọi
@@ -141,7 +144,8 @@ Mục~\ref{sec:critique-evidence} và Mục~\ref{sec:critique-preprocessing}.
       cáo trung bình qua nhiều seed UMAP. & Thiết kế thử: lặp lại ORL với tham số tự động và so
       với K-means trên cùng embedding. \\
     Hướng mở 2 & Ngưỡng DCM thích nghi theo vùng thay cho ngưỡng toàn cục. & Đề xuất và cách
-      kiểm ở phần phân tích cơ chế biên của chương này. \\
+      kiểm ở phần phân tích cơ chế biên của mục này. Động cơ: trên DS2, bán kính trung vị của
+      cụm thưa gấp $3{,}47$ lần trung vị toàn bộ (Mục~\ref{sec:exp-ablation}). \\
     \bottomrule
   \end{tabularx}
 \end{table*}

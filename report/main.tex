@@ -74,14 +74,14 @@ nhiều chiều xấp xỉ theo diện tích đơn hình phẳng có thể đả
 thực nghiệm, nhóm tự cài đặt độc lập CDC~2D (\texttt{src/cdc.py}) và CDP (\texttt{src/cdp.py})
 bằng Python, triển khai bốn notebook \emph{marimo} chạy sạch bằng \emph{Run All} và ghi nhận
 đầy đủ 20 lượt chạy công khai trên Weights \& Biases, đối chiếu với mã Python công khai của tác
-giả mà không sao chép. Trên dữ liệu tổng hợp (Hình~1), CDC của nhóm đạt tuyệt đối
+giả mà không sao chép. Trên dữ liệu tổng hợp (Hình~1 của bài báo), CDC của nhóm đạt tuyệt đối
 $\text{ACC}=\text{NMI}=\text{ARI}=1{,}0000$ trên DS1 (10 cụm) và DS3 (7 cụm); trên DS2 đạt
 $\text{ARI}=0{,}9520$ (5 cụm) do 3 cạnh xuyên lớp xuất hiện dưới đúng điều kiện kết nối của bài
 báo, trong khi mã Python tác giả đạt $1{,}0000$ nhờ vòng lặp phụ thuộc thứ tự hàng (chỉ lặp lại
 được ở $9/20$ hoán vị ngẫu nhiên). Thí nghiệm cắt bỏ (\emph{ablation study}) tự thiết kế trên DS2
 chứng minh thay bán kính địa phương $r_i$ bằng trung vị toàn cục $r_{\mathrm{med}}=0{,}8322$ làm
 cụm thưa 20 điểm vỡ thành 12 mảnh rời (17 cụm) dù ARI tổng hợp tăng lên $0{,}9952$. Trên bộ ảnh
-khuôn mặt ORL (20 seed UMAP~2D, đối chiếu Hình~5d), CDC nhóm đạt $\text{ACC}=0{,}767\pm0{,}029$,
+khuôn mặt ORL (20 seed UMAP~2D, đối chiếu Hình~5d của bài báo), CDC nhóm đạt $\text{ACC}=0{,}767\pm0{,}029$,
 $\text{NMI}=0{,}934\pm0{,}009$ và $\text{ARI}=0{,}730\pm0{,}059$ (tốt nhất $0{,}824$, lệch
 $10{,}4\%$ so với mốc $0{,}9202$ của bài), bám rất sát mã gốc trên cùng không gian nhúng
 ($\text{ARI}=0{,}742$) nhưng thấp hơn K-means trên chính không gian UMAP đó ($0{,}812$). Cuối

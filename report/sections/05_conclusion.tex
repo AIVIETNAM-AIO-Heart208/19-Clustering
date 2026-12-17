@@ -36,7 +36,7 @@ nhóm rút ra bốn bài học chuyên môn cốt lõi:
   \item \textbf{Vai trò quyết định của tiền xử lý và phép nhúng trong đánh giá công bằng.} Trên
         ORL, chạy K-means trên cùng không gian UMAP 2D tăng ARI từ $0{,}607$ (Gabor) lên $0{,}812$,
         vượt cả CDC của nhóm ($0{,}730 \pm 0{,}059$) lẫn mã gốc ($0{,}742 \pm 0{,}046$). Tương tự,
-        chuẩn hóa z-score trên Palmer Penguins làm đổi gần một nửa tập 13 láng giềng (Jaccard
+        chuẩn hóa z-score trên Palmer Penguins thay trung bình $32\%$ trong 13 láng giềng (Jaccard
         $0{,}525$). Điều này cho thấy mọi so sánh phân cụm trên dữ liệu nhiều chiều cần đặt các
         phương pháp trên cùng không gian biểu diễn và báo cáo đầy đủ biến động qua nhiều seed.
 \end{enumerate}
@@ -46,8 +46,8 @@ nhóm rút ra bốn bài học chuyên môn cốt lõi:
 Trong suốt đồ án, nhóm gặp năm khó khăn thực tế và đã xử lý theo hướng minh bạch, kiểm chứng được:
 \begin{itemize}
   \item \textbf{Thiếu thông số và quy trình tiền xử lý trong bài báo gốc:} bài báo không nêu rõ
-        việc sử dụng PCA~80 chiều và UMAP~2D cho ORL, không công bố seed, số lần chạy của Hình~5d
-        hay tham số baseline của Hình~1; nhóm phải đối chiếu \texttt{main.m}~\cite{peng2022toolkit}
+        việc sử dụng PCA~80 chiều và UMAP~2D cho ORL, không công bố seed, số lần chạy của Hình~5d (bài báo)
+        hay tham số phương pháp đối chứng của Hình~1 (bài báo); nhóm phải đối chiếu \texttt{main.m}~\cite{peng2022toolkit}
         và công khai rõ các thiết lập dùng số lớp thật (K-means, CDP) hoặc chọn oracle (DBSCAN).
   \item \textbf{Khác biệt nền tảng của UMAP:} phụ lục~\cite{peng2022supp} thừa nhận UMAP thay đổi
         theo hệ điều hành, còn bản tác giả chạy trên MATLAB trong khi nhóm chạy bằng
@@ -71,7 +71,7 @@ Trong suốt đồ án, nhóm gặp năm khó khăn thực tế và đã xử l�
 Từ các hạn chế đã kiểm chứng ở Mục~\ref{sec:critique} và Mục~\ref{sec:experiments}, nhóm đề xuất
 bốn hướng nghiên cứu mở rộng khả thi:
 \begin{enumerate}
-  \item \textbf{Ngưỡng DCM thích nghi cục bộ:} thay ngưỡng toàn cục $\tau$ (hoặc tỷ lệ $\rho$ áp
+  \item \textbf{Ngưỡng DCM thích nghi cục bộ:} thay ngưỡng toàn cục $\tau$ (hoặc tỉ lệ $\rho$ áp
         đồng đều cả bộ dữ liệu) bằng chuẩn hóa thứ hạng DCM theo vùng lân cận nhằm giảm tình trạng
         bỏ sót biên ở ranh giới giữa cụm thưa và cụm dày như trường hợp Lớp~1--4 trên DS2.
   \item \textbf{Ràng buộc bán kính chéo và chỉ mục cho đĩa bán kính biến thiên:} bổ sung kiểm tra

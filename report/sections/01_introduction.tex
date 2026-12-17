@@ -23,7 +23,7 @@ nhau, điểm khác nhóm thì khác nhau. Không có đáp án mẫu nên thu�
 dạng phân bố của dữ liệu.
 
 Lấy ví dụ bài toán nhận diện người nói (\emph{speaker recognition}), một ứng dụng mà bài báo
-cũng thử nghiệm~\cite{peng2022cdc}. Mỗi đoạn ghi âm được biến thành một vector đặc trưng giọng
+cũng thử nghiệm~\cite{peng2022cdc}. Mỗi đoạn ghi âm được biến thành một vectơ đặc trưng giọng
 nói. Ta muốn gom các đoạn ghi âm của cùng một người vào một cụm mà không biết trước ai nói. Có
 hai tình huống khiến việc này khó:
 \begin{enumerate}
@@ -42,8 +42,8 @@ người có ít ghi âm là ``nhiễu'' thì người đó biến mất khỏi 
 đòi hỏi điều ngược nhau: muốn tách cây cầu thì phải ``khắt khe'' khi nối điểm, muốn giữ cụm thưa
 thì phải ``dễ dãi''.
 
-\textbf{Minh họa trên DS2.} Bộ dữ liệu tổng hợp DS2 (459 điểm, 6 cụm) mà bài báo dùng ở Hình~1
-chứa đúng hai khó khăn trên (Hình~\ref{fig:ds2-dilemma}):
+\textbf{Minh họa trên DS2.} Bộ dữ liệu tổng hợp DS2 (459 điểm, 6 cụm) mà bài báo dùng ở Hình~1 của
+bài chứa đúng hai khó khăn trên (Hình~\ref{fig:ds2-dilemma} của báo cáo này):
 \begin{itemize}
   \item Hai cụm tròn phía trên bên trái nối với nhau bằng một dải điểm. Tại cây cầu, khoảng
         cách giữa hai cụm chỉ là $0{,}69$ đơn vị. Con số này gần bằng khoảng cách giữa hai điểm
@@ -75,14 +75,16 @@ Vì vậy không thể dùng một ngưỡng khoảng cách chung cho cả bộ 
 Bài báo chia các phương pháp trước thành hai nhóm~\cite{peng2022cdc}:
 \begin{itemize}
   \item \textbf{Phân hoạch} (\emph{partition-based}): tìm tâm cụm rồi gán mỗi điểm cho tâm gần
-        nhất, như K-means~\cite{lloyd1982pcm} và CDP~\cite{rodriguez2014density}.
+        nhất, như K-means~\cite{lloyd1982pcm} và CDP (\emph{Clustering by fast search and find of Density
+        Peaks}, phân cụm theo đỉnh mật độ)~\cite{rodriguez2014density}.
   \item \textbf{Liên thông} (\emph{connectivity-based}): nối dần các điểm gần nhau thành cụm,
-        như DBSCAN~\cite{ester1996dbscan}.
+        như DBSCAN (\emph{Density-Based Spatial Clustering of Applications with Noise}, phân
+        cụm dựa trên mật độ có xét nhiễu)~\cite{ester1996dbscan}.
 \end{itemize}
 Bài báo cũng nhắc đến các phương pháp \textbf{tìm biên} (\emph{boundary-seeking}) như
-LGC~\cite{wang2018lgc}: chúng tìm điểm biên của cụm trước rồi mới nối các điểm bên trong. CDC
+LGC (\emph{Local Gravitation Clustering}, phân cụm theo lực hấp dẫn cục bộ)~\cite{wang2018lgc}: chúng tìm điểm biên của cụm trước rồi mới nối các điểm bên trong. CDC
 thuộc nhóm này. Dưới đây nhóm phân tích hai phương pháp gần CDC nhất: DBSCAN (cùng nối điểm theo
-lân cận) và LGC (cùng tìm biên). K-means được nhắc ngắn vì là phương pháp đối sánh trong thực
+lân cận) và LGC (cùng tìm biên). K-means được nhắc ngắn vì là phương pháp đối chứng trong thực
 nghiệm.
 
 \subsubsection{DBSCAN}
@@ -92,10 +94,10 @@ là \textbf{điểm lõi} (\emph{core point}) nếu lân cận bán kính $\vare
 điểm:
 \begin{equation}
   \left| N_\varepsilon(p) \right|
-  = \left| \{\, q : d(p, q) \le \varepsilon \,\} \right| \ge \text{MinPts},
+  = \left| \{\, q : \delta(p, q) \le \varepsilon \,\} \right| \ge \text{MinPts},
   \label{eq:dbscan-core}
 \end{equation}
-trong đó $d(p, q)$ là khoảng cách giữa hai điểm và $N_\varepsilon(p)$ là tập điểm trong lân cận
+trong đó $\delta(p, q)$ là khoảng cách Euclid giữa hai điểm và $N_\varepsilon(p)$ là tập điểm trong lân cận
 $\varepsilon$ của $p$, tính cả chính $p$. Hai điểm lõi cách nhau không quá $\varepsilon$ thuộc
 cùng cụm. Điểm không phải lõi nhưng nằm trong lân cận của một điểm lõi được gán vào cụm đó. Các
 điểm còn lại là nhiễu. Nói cách khác, DBSCAN coi cụm là vùng có mật độ vượt một ngưỡng
@@ -110,16 +112,19 @@ cùng cụm. Điểm không phải lõi nhưng nằm trong lân cận của mộ
         cây cầu và gộp hai cụm.
 \end{itemize}
 Trên DS2, nhóm dò 525 cấu hình và không có cấu hình nào giải quyết được cả hai
-(Hình~\ref{fig:ds2-dilemma}). Cấu hình mà nhóm chọn cho Mục~\ref{sec:experiments} có chỉ số
-Rand hiệu chỉnh (\emph{Adjusted Rand Index}, ARI) cao nhất. Nó vẫn bỏ mất cụm thưa: chỉ tìm được
+(Hình~\ref{fig:ds2-dilemma}). Mục~\ref{sec:experiments} dùng một lưới khác, 480 cấu hình
+($\varepsilon$ co giãn theo khoảng cách láng giềng của từng bộ dữ liệu), và chọn cấu hình có chỉ
+số Rand hiệu chỉnh (\emph{Adjusted Rand Index}, ARI) cao nhất; trên DS2 cấu hình này có cùng ARI
+với cấu hình tốt nhất của lưới 525. Nó vẫn bỏ mất cụm thưa: chỉ tìm được
 5 cụm, coi $4{,}4\%$ số điểm là nhiễu, và độ chính xác sau khi ghép cụm với lớp
 (\emph{accuracy}, ACC) chỉ còn
 $0{,}959$ dù ARI vẫn là $0{,}995$. ARI tính theo cặp điểm nên gần như không phạt việc mất một cụm
-20 điểm. Đây cũng là lý do nhóm báo cáo cả ba độ đo.
+20 điểm. Đây cũng là lý do nhóm báo cáo cả ba độ đo, gồm thêm thông tin tương hỗ chuẩn hóa
+(\emph{Normalized Mutual Information}, NMI).
 
 \textbf{Hệ quả thực tế.} Người dùng phải chọn: tách cụm sát nhau hay giữ cụm thưa. Lựa chọn nào
 cũng mất một phần dữ liệu có ý nghĩa. Trong ví dụ nhận diện người nói, đó là gộp hai người giọng
-giống nhau, hoặc làm mất người có ít ghi âm. Với dữ liệu tế bào đơn bào (\emph{scRNA-seq}), mà
+giống nhau, hoặc làm mất người có ít ghi âm. Với dữ liệu giải trình tự RNA đơn tế bào (\emph{scRNA-seq}), mà
 bài báo nhắm tới, loại tế bào hiếm thường chính là cụm thưa.
 
 \subsubsection{LGC (Local Gravitation Clustering)}
@@ -137,7 +142,7 @@ biên, rồi mở rộng cụm từ các điểm trong ra điểm biên, với k
 (\emph{damping})~\cite{peng2022cdc}.
 
 \textbf{Thất bại khi nào.} Hướng mean-shift luôn chỉ về phía có mật độ cao hơn. Nếu một cụm thưa
-nằm cạnh một cụm dày, vector dịch chuyển của các điểm trong cụm thưa bị kéo về phía cụm dày. Khi
+nằm cạnh một cụm dày, vectơ dịch chuyển của các điểm trong cụm thưa bị kéo về phía cụm dày. Khi
 đó cả những điểm nằm giữa cụm thưa cũng trông giống điểm biên, nên LGC không tìm được điểm trong
 của cụm thưa~\cite{peng2022cdc}. Ở Hình~1 của bài báo, trên DS2, LGC gán các điểm của cụm thưa
 vào cụm vòng dày bên trái. Trên DS3, mật độ chênh lệch lớn giữa vòng ngoài và các chữ cái cũng
@@ -216,7 +221,7 @@ Nhóm chia các đóng góp theo ba loại. Đánh giá chi tiết mức độ t
   \item \textbf{Mở rộng DCM sang nhiều chiều}: chiếu láng giềng lên mặt cầu đơn vị, chia mặt cầu
         bằng bao lồi, rồi xấp xỉ ``góc'' bằng thể tích đơn hình.
   \item \textbf{Ước lượng số điểm biên} từ lưới tam giác bất quy tắc (\emph{Triangulated Irregular Network}, TIN) và công thức Euler 2D,
-        $B = 2V - F - 2C$. Đây là cơ sở cho cách chọn ngưỡng tự động.
+        $\widehat b = 2V - F - 2C$ (Mục~\ref{sec:cdc-method}). Đây là cơ sở cho cách chọn ngưỡng tự động.
 \end{itemize}
 
 \textbf{Đóng góp kỹ thuật.}
@@ -231,14 +236,15 @@ Nhóm chia các đóng góp theo ba loại. Đánh giá chi tiết mức độ t
         cách chọn $T_{\mathrm{DCM}}$ dựa trên TIN.
   \item \textbf{Phân tích độ phức tạp}: bài báo nêu xấp xỉ $O(n^2)$, và $O(n \log n)$ khi tìm
         láng giềng bằng chỉ mục như cây $k$ chiều (\emph{KD-tree}). Nhóm lưu ý chỉ mục chỉ tăng tốc bước tìm láng
-        giềng; bước nối các cặp điểm trong vẫn bậc hai (Mục~\ref{sec:cdc-method}). Ngoài ra bài báo kết hợp CDC với các bước lọc nhiễu dùng chung $k$ (IDM,
-        RKNN, LOF).
+        giềng; bước nối các cặp điểm trong vẫn bậc hai (Mục~\ref{sec:cdc-method}). Ngoài ra bài báo kết hợp CDC với các bước lọc nhiễu dùng chung $k$: IDM (nghịch đảo tổng
+        khoảng cách tới $k$ láng giềng), RKNN (số láng giềng ngược) và LOF (\emph{Local Outlier
+        Factor}, hệ số ngoại lai cục bộ).
   \item \textbf{Mã nguồn công khai} bằng MATLAB, R và Python.
 \end{itemize}
 
 \textbf{Đóng góp thực nghiệm.}
 \begin{itemize}
-  \item So sánh với 38 phương pháp trên 47 bộ dữ liệu theo phần Introduction của bài: 17 bộ
+  \item So sánh với 38 phương pháp trên 47 bộ dữ liệu theo phần Giới thiệu (\emph{Introduction}) của bài: 17 bộ
         tổng hợp, 15 bộ scRNA-seq (giải trình tự RNA đơn tế bào), 2 bộ CyTOF (đo tế bào bằng khối phổ), 2 bộ
         giọng nói, 8 bộ UCI (kho dữ liệu học máy của Đại học California, Irvine), 1 bộ chữ viết tay
         (MNIST10k) và 1 bộ ảnh khuôn mặt (ORL). Cộng các nhóm này được 46 bộ; nhóm chưa xác
@@ -261,7 +267,7 @@ Mục~\ref{sec:experiments}:
         này. Một phần cải thiện có thể đến từ UMAP. Trên ORL, K-means chạy trên cùng không gian nhúng
         (\emph{embedding}) UMAP đạt ARI trung bình $0{,}812$ qua 20 lần chạy với 20 giá trị
         khởi tạo ngẫu nhiên (\emph{seed}) khác nhau, so với $0{,}607$ khi chạy trên đặc trưng
-        Gabor.
+        Gabor (đáp ứng của ảnh với các bộ lọc Gabor theo nhiều hướng và tỉ lệ).
   \item DCM nhiều chiều (phương trình~18--23 của bài) tính từ diện tích các đơn hình phẳng
         thay cho góc khối thật. Nhóm dựng một ví dụ 3D trong đó công thức này xếp hai cấu hình
         láng giềng theo thứ tự ngược với góc khối chính xác. Ngoài ra, khi mọi láng giềng dồn
