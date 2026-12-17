@@ -15,7 +15,9 @@ không phản ánh đúng khó khăn mà bài báo nhắm tới. Trên DS2, DBSC
 trong khi cả 20 điểm của cụm thưa bị coi là nhiễu và chỉ tìm ra 5 trên 6 cụm. Cụm thưa chiếm
 $4{,}4\%$ số điểm nên mất trọn cụm vẫn gần như không bị trừ điểm. Vì vậy ưu thế của CDC trên DS2
 phải được kiểm bằng từng cụm hoặc bằng hình, như Hình~\ref{fig:ds2-dilemma}, chứ không chỉ bằng
-ACC, NMI hay ARI.
+ACC, NMI (\emph{Normalized Mutual Information}, thông tin tương hỗ chuẩn hóa) hay ARI. Kiểm theo từng cụm, CDC của nhóm giữ trọn cụm thưa và tách đúng cặp nối yếu,
+nhưng gộp cụm thưa với cụm dày kế bên qua 3 cạnh, nên ARI ($0{,}952$) lại thấp hơn DBSCAN
+($0{,}995$) dù CDC không coi điểm nào là nhiễu (Mục~\ref{sec:exp-synthetic}).
 
 \textbf{Dữ liệu thực.} Trên UCI và MNIST10k, bài báo chuẩn hóa đặc trưng rồi chạy CDC trong
 không gian UMAP 2--5 chiều \cite{mcinnes2018umap}. Bài báo không ghi các phương pháp đối chứng có chạy trên cùng embedding
@@ -91,8 +93,11 @@ Mục~\ref{sec:critique-evidence} và Mục~\ref{sec:critique-preprocessing}.
     Loại & Nhận định & Dẫn chứng \\
     \midrule
     Điểm mạnh 1 & Đo hướng thay vì mật độ nên giữ được cụm thưa mà vẫn tách cụm nối yếu. &
-      Hình~1 của bài trên DS2. Hình~\ref{fig:ds2-dilemma}: không cấu hình nào trong 525 cấu
-      hình DBSCAN làm được cả hai. \\
+      Hình~1 của bài trên DS2; mã gốc với tham số Supplementary Table~7 tìm đủ 6 cụm (ARI
+      $1{,}000$). CDC nhóm tách đúng cặp nối yếu và giữ trọn 20 điểm cụm thưa, nhưng 3 cạnh nối
+      cụm thưa với cụm dày kế bên (5 cụm, ARI $0{,}952$; Mục~\ref{sec:exp-synthetic}).
+      Hình~\ref{fig:ds2-dilemma}: không cấu hình nào trong 525 cấu hình DBSCAN làm được cả
+      hai. \\
     Điểm mạnh 2 & Ít tham số; \emph{ratio} ổn định hơn ngưỡng DCM. &
       Supplementary Table~6 và Note~7: cùng mức nhiễu tham số, ARI đổi ít hơn khi nhiễu
       \emph{ratio} so với ngưỡng DCM. Tuy vậy Supplementary Table~7 dùng $k$ từ 8 đến 52 và

@@ -2,12 +2,12 @@
 % Cần amsmath, amssymb, url và graphicx để dựng công thức, nguồn và hình vector.
 % Các khóa trích dẫn tương ứng với report/references.bib.
 \section{Phương pháp CDC}\label{sec:cdc-method}
-Cho $X=(x_1,\ldots,x_n)$ với $x_i\in \mathbb{R}^d$ là tọa độ làm việc sau tiền xử lý nếu có. CDC \cite{peng2022cdc} phân hoạch $n$ mẫu bằng khoảng cách Euclid $\delta$ mà không cần cấp trước số cụm. Ký hiệu $I$ và $B$ chỉ tập điểm nội bộ và tập điểm biên. Hình~\ref{fig:cdc-pipeline} trình bày các bước tìm biên, kết nối và gán nhãn.
+Cho $X=(x_1,\ldots,x_n)$ với $x_i\in \mathbb{R}^d$ là tọa độ làm việc sau tiền xử lý nếu có. CDC \cite{peng2022cdc} phân hoạch $n$ mẫu bằng khoảng cách Euclid $\delta$ mà không cần cấp trước số cụm. Ký hiệu $I$ và $B$ chỉ tập điểm nội bộ (còn gọi là điểm trong) và tập điểm biên. Hình~\ref{fig:cdc-pipeline} trình bày các bước tìm biên, kết nối và gán nhãn.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/cdc_pipeline.pdf}
-\caption{Pipeline CDC do nhóm vẽ. Các hộp nét đứt là bước tùy chọn.}
+\caption{Quy trình (\emph{pipeline}) CDC do nhóm vẽ. Các hộp nét đứt là bước tùy chọn.}
 \label{fig:cdc-pipeline}
 \end{figure}
 
@@ -27,7 +27,7 @@ Cận dưới bằng 0 khi các khoảng bằng nhau. Cận trên của $W_i$ l�
 \label{fig:cdc-dcm}
 \end{figure}
 
-Dùng ngưỡng $\tau$ để chia $I=\{i:D_i\le\tau\}$ và $B=\{i:D_i>\tau\}$ theo thuật toán 1 của phụ lục \cite{peng2022supp}. Khi dùng tỷ lệ nội bộ mục tiêu $\rho$, có thể chọn theo thứ hạng và ghi quy tắc xử lý hòa. Dữ liệu thưa thường có vùng KNN rộng hơn, vì $k$ cố định. Nếu vùng này vươn sang cụm khác, phép đo hướng vẫn chịu tác động từ cách lấy mẫu.
+Dùng ngưỡng $\tau$ để chia $I=\{i:D_i\le\tau\}$ và $B=\{i:D_i>\tau\}$ theo thuật toán 1 của phụ lục \cite{peng2022supp}. Khi dùng tỷ lệ nội bộ mục tiêu $\rho$, có thể chọn theo thứ hạng và ghi quy tắc xử lý hòa. Dữ liệu thưa thường có vùng $k$ láng giềng gần nhất (KNN, \emph{$k$-nearest neighbors}) rộng hơn, vì $k$ cố định. Nếu vùng này vươn sang cụm khác, phép đo hướng vẫn chịu tác động từ cách lấy mẫu.
 
 \subsection{Đồ thị nội bộ và nhãn cuối}
 Với $i\in I$, đặt bán kính bằng khoảng cách tới mẫu biên gần nhất. Xét cạnh giữa hai mẫu nội bộ phân biệt theo
@@ -46,14 +46,14 @@ r_i &= \min_{q\in B} \delta(x_i,x_q), \label{eq:cdc-radius}\\
 \end{figure}
 
 \subsection{Nhiều chiều, tham số và chi phí}
-Với $d\ge3$, chuẩn hóa các hiệu tọa độ lên mặt cầu đơn vị. Qhull \cite{barber1996quickhull} dựng bao lồi (convex hull) của các hướng đơn vị. Mỗi mặt sau khi tam giác hóa là một simplex chiều $d-1$. Với mặt $h$ tại điểm $i$, gọi $A_{i,h}$ là ma trận $d-1$ vectơ cạnh cùng gốc và $f_i$ là số mặt. Độ đo phẳng $v_{i,h}$ và điểm số là
+Với $d\ge3$, chuẩn hóa các hiệu tọa độ lên mặt cầu đơn vị. Qhull \cite{barber1996quickhull} dựng bao lồi (convex hull) của các hướng đơn vị. Mỗi mặt sau khi tam giác hóa là một đơn hình (\emph{simplex}) chiều $d-1$. Với mặt $h$ tại điểm $i$, gọi $A_{i,h}$ là ma trận $d-1$ vectơ cạnh cùng gốc và $f_i$ là số mặt. Độ đo phẳng $v_{i,h}$ và điểm số là
 \begin{align}
 v_{i,h}&=\frac{\sqrt{\det(A_{i,h}A_{i,h}^{\top})}}{(d-1)!},\\
 D_i&=\frac{f_i\sum_{h=1}^{f_i}(v_{i,h}-\bar v_i)^2}
 {(f_i-1)S_d^2}.
 \label{eq:cdc-hull}
 \end{align}
-Trong đó $\bar v_i$ là trung bình các $v_{i,h}$ và $S_d=2\pi^{d/2}/\Gamma(d/2)$ là diện tích mặt cầu đơn vị. Công thức~\eqref{eq:cdc-hull} viết gọn phép bù đều ở (21) của \cite{peng2022cdc}, vì hiệu chỉnh triệt tiêu khi trừ trung bình. Phương trình (19) in cả $\Gamma(d-1)=(d-2)!$ và $(d-1)!$. Độ đo simplex chiều $d-1$ dùng mẫu số $(d-1)!=\Gamma(d)$. Phân tích thành phần chính (PCA) và UMAP \cite{mcinnes2018umap}, phương pháp dựa trên lân cận, có thể giảm số chiều đầu vào.
+Trong đó $\bar v_i$ là trung bình các $v_{i,h}$ và $S_d=2\pi^{d/2}/\Gamma(d/2)$ là diện tích mặt cầu đơn vị. Công thức~\eqref{eq:cdc-hull} viết gọn phép bù đều ở (21) của \cite{peng2022cdc}, vì hiệu chỉnh triệt tiêu khi trừ trung bình. Phương trình (19) in cả $\Gamma(d-1)=(d-2)!$ và $(d-1)!$. Độ đo đơn hình chiều $d-1$ dùng mẫu số $(d-1)!=\Gamma(d)$. Phân tích thành phần chính (PCA) và UMAP \cite{mcinnes2018umap}, phương pháp dựa trên lân cận, có thể giảm số chiều đầu vào.
 
 Tác giả đề xuất khoảng $k$ theo kích thước mẫu và ngưỡng 2D dựa trên mạng Delaunay. Sau khi lọc tam giác xuyên cụm theo quan hệ KNN, ước lượng số điểm biên là $\widehat b=2V-F-2C$, với $V$ đỉnh, $F$ tam giác giữ lại và $C$ miền liên thông không lỗ trong mô hình lý tưởng. Chọn ngưỡng từ đuôi trên của thứ hạng DCM.
 

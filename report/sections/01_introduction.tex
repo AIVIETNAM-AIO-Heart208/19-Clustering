@@ -63,7 +63,7 @@ Vì vậy không thể dùng một ngưỡng khoảng cách chung cho cả bộ 
     Giữa: $\varepsilon = 2{,}90$ giữ được cụm thưa thành một cụm, nhưng gộp hai cụm nối yếu, và
     gộp luôn cụm vòng với cụm nhỏ bên trong.
     Phải: trên lưới 525 cấu hình ($\varepsilon \in [0{,}30;\,4{,}00]$,
-    $\text{MinPts} \in [2;\,10]$), các cấu hình tách được cặp nối yếu đều có
+    $\text{MinPts} \in \{2, 3, 4, 5, 6, 8, 10\}$), các cấu hình tách được cặp nối yếu đều có
     $\varepsilon \le 1{,}7$, còn giữ trọn cụm thưa thì cần $\varepsilon \ge 2{,}9$. Không có
     cấu hình nào đạt cả hai.}
   \label{fig:ds2-dilemma}
@@ -177,6 +177,10 @@ Mục~\ref{sec:intro-problem}.
   \end{tabularx}
 \end{table*}
 
+Kết quả kiểm chứng dòng CDC trên DS2 (Mục~\ref{sec:exp-synthetic}): mã gốc của tác giả với tham
+số của phụ lục tìm đủ 6 cụm. Bản nhóm tự cài tách đúng hai cụm nối yếu và giữ trọn cụm thưa,
+nhưng nối cụm thưa với cụm dày bên cạnh qua 3 cạnh, nên còn 5 cụm.
+
 \subsection{Ý tưởng của CDC}
 \label{sec:intro-idea}
 
@@ -211,7 +215,7 @@ Nhóm chia các đóng góp theo ba loại. Đánh giá chi tiết mức độ t
         diện thiếu.
   \item \textbf{Mở rộng DCM sang nhiều chiều}: chiếu láng giềng lên mặt cầu đơn vị, chia mặt cầu
         bằng bao lồi, rồi xấp xỉ ``góc'' bằng thể tích đơn hình.
-  \item \textbf{Ước lượng số điểm biên} từ lưới tam giác (TIN) và công thức Euler 2D,
+  \item \textbf{Ước lượng số điểm biên} từ lưới tam giác bất quy tắc (\emph{Triangulated Irregular Network}, TIN) và công thức Euler 2D,
         $B = 2V - F - 2C$. Đây là cơ sở cho cách chọn ngưỡng tự động.
 \end{itemize}
 
@@ -226,7 +230,7 @@ Nhóm chia các đóng góp theo ba loại. Đánh giá chi tiết mức độ t
   \item \textbf{Cách chọn tham số tự động}: công thức kinh nghiệm cho $k$ theo số điểm $n$, và
         cách chọn $T_{\mathrm{DCM}}$ dựa trên TIN.
   \item \textbf{Phân tích độ phức tạp}: bài báo nêu xấp xỉ $O(n^2)$, và $O(n \log n)$ khi tìm
-        láng giềng bằng chỉ mục như KD-tree. Nhóm lưu ý chỉ mục chỉ tăng tốc bước tìm láng
+        láng giềng bằng chỉ mục như cây $k$ chiều (\emph{KD-tree}). Nhóm lưu ý chỉ mục chỉ tăng tốc bước tìm láng
         giềng; bước nối các cặp điểm trong vẫn bậc hai (Mục~\ref{sec:cdc-method}). Ngoài ra bài báo kết hợp CDC với các bước lọc nhiễu dùng chung $k$ (IDM,
         RKNN, LOF).
   \item \textbf{Mã nguồn công khai} bằng MATLAB, R và Python.
@@ -235,7 +239,8 @@ Nhóm chia các đóng góp theo ba loại. Đánh giá chi tiết mức độ t
 \textbf{Đóng góp thực nghiệm.}
 \begin{itemize}
   \item So sánh với 38 phương pháp trên 47 bộ dữ liệu theo phần Introduction của bài: 17 bộ
-        tổng hợp, 15 bộ scRNA-seq, 2 bộ CyTOF, 2 bộ giọng nói, 8 bộ UCI, 1 bộ chữ viết tay
+        tổng hợp, 15 bộ scRNA-seq (giải trình tự RNA đơn tế bào), 2 bộ CyTOF (đo tế bào bằng khối phổ), 2 bộ
+        giọng nói, 8 bộ UCI (kho dữ liệu học máy của Đại học California, Irvine), 1 bộ chữ viết tay
         (MNIST10k) và 1 bộ ảnh khuôn mặt (ORL). Cộng các nhóm này được 46 bộ; nhóm chưa xác
         định được bộ còn lại trong bài.
   \item Ứng dụng trong sinh học tế bào: CDC phân cụm nhiều vòng để tìm loại tế bào và phân loại

@@ -166,10 +166,10 @@ kiểm chứng nguyên nhân gốc:
 nhận tác giả chưa thực hiện thí nghiệm cắt bỏ (\emph{ablation study}) cô lập vai trò của bán kính
 địa phương $r_i$ trong~\eqref{eq:cdc-radius}. Trên DS2 ($k=8$, $\rho=0{,}67$), nhóm chạy CDC chuẩn
 một lần (khớp tuyệt đối nhãn với notebook~01), giữ cố định toàn bộ tọa độ, KNN, DCM và mặt nạ
-$(307\text{ nội bộ},\,152\text{ biên})$. Biến thể cắt bỏ chỉ thay vector bán kính riêng
+$(307\text{ nội bộ},\,152\text{ biên})$. Biến thể cắt bỏ chỉ thay vectơ bán kính riêng
 $r_i \in [0{,}3041;\,4{,}3204]$ bằng hằng số trung vị $r_{\mathrm{med}} = 0{,}8322$ khi kiểm
 tra~\eqref{eq:cdc-edge} (tức nối mọi cặp nội bộ cách nhau không quá $2r_{\mathrm{med}} = 1{,}6643$),
-và giữ nguyên quy tắc Union-Find cùng bước gán biên.
+và giữ nguyên bước hợp nhất tập rời (\emph{Union-Find}) cùng bước gán biên.
 
 \begin{figure*}[t]
   \centering

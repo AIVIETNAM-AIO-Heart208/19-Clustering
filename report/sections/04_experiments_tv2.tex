@@ -83,7 +83,7 @@ K-means bằng mã gốc vì mã công khai chỉ có CDC.
 
 K-means trên Gabor lệch $10{,}8\%$ ở ACC, $3{,}5\%$ ở NMI và $2{,}1\%$ ở ARI. Cả ba nằm trong độ rộng
 violin của bài (ACC $0{,}50$--$0{,}86$, NMI $0{,}84$--$0{,}97$, ARI $0{,}50$--$0{,}85$, đọc
-xấp xỉ), nên nhóm coi pipeline Gabor là tái tạo đúng đầu vào. Nguyên nhân khả dĩ của độ lệch
+xấp xỉ; Hình~\ref{fig:orl-violin}), nên nhóm coi quy trình Gabor là tái tạo đúng đầu vào. Nguyên nhân khả dĩ của độ lệch
 ACC: số lần khởi tạo và cách cài K-means của tác giả không được công bố (giả thuyết, chưa kiểm).
 
 CDC của nhóm (\texttt{src/cdc.py}) và mã Python gốc của tác giả trên cùng 20 embedding bám rất sát
@@ -154,14 +154,16 @@ lấn: 14 trong 25 điểm gán sai là Chinstrap, loài ít mẫu nhất và n�
 (Adelie 4, Gentoo 7).
 
 Cả CDC của nhóm (trên 338 vị trí phân biệt sau khi gộp 4 cặp tọa độ trùng) lẫn mã Python gốc đều
-gần như thất bại trên dữ liệu này (Hình~\ref{fig:penguins-clusters}). Ở cấu hình mặc định
+gần như thất bại trên dữ liệu này (Bảng~\ref{tab:penguins}, Hình~\ref{fig:penguins-clusters}). Ở cấu hình mặc định
 ($k=13$, $\rho=0{,}9$), hai bản cho kết quả trùng tuyệt đối ($\text{ACC}=0{,}447$,
 $\text{NMI}=0{,}022$, $\text{ARI}=0{,}003$, 2 cụm), dồn 339 trên 342 mẫu vào một cụm duy nhất nên
 độ chính xác ngoài vùng chồng lấn chỉ đạt $0{,}47$ và trong vùng chồng lấn là $0{,}34$. Trên toàn
 lưới 84 cấu hình $k\times\rho$, ARI cao nhất của bản nhóm là $0{,}034$ tại $(k=7,\,\rho=0{,}7)$
 với 4 cụm (trung vị $0{,}000$, số cụm $1$--$4$), thấp hơn nhẹ so với trần $0{,}080$ (6 cụm, phạm
-vi $1$--$8$) của mã Python tác giả do cài đặt nhóm lấy đầy đủ thành phần liên thông nên hợp nhất
-mạnh hơn qua vùng chồng lấn. Ba loài chạm nhau liên tục theo từng cặp; các điểm trong vùng tiếp
+vi $1$--$8$) của mã Python tác giả. Trên 84 cấu hình, bản nhóm ra ít cụm hơn mã gốc ở 23, bằng
+ở 56 và nhiều hơn ở 5. Nhóm cho rằng khác biệt chủ yếu đến từ việc bản nhóm lấy đầy đủ thành phần
+liên thông (nguyên nhân đã kiểm chứng trên DS2), nhưng trên Penguins đây vẫn là giả thuyết vì
+nhóm chưa cô lập từng yếu tố. Ba loài chạm nhau liên tục theo từng cặp; các điểm trong vùng tiếp
 giáp vẫn có láng giềng bao quanh từ loài kế cận nên nhận DCM thấp và trở thành điểm nội bộ, khiến
 đồ thị nội bộ nối xuyên loài. Kết quả cho thấy giả định ``khe giữa các cụm đủ rộng để tạo hàng rào
 biên khép kín'' của CDC không thỏa mãn trên dữ liệu tự nhiên chồng lấn liên tục, trong khi K-means
