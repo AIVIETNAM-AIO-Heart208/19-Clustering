@@ -1,0 +1,88 @@
+% =====================================================================================
+% Chương 5 — Kết luận: tổng kết điều học được, khó khăn gặp phải và hướng phát triển.
+% =====================================================================================
+
+\section{Kết luận}
+\label{sec:conclusion}
+
+\subsection{Tổng kết những gì nhóm học được}
+
+Qua quá trình đọc hiểu, phân tích phê bình và cài đặt độc lập thuật toán CDC~\cite{peng2022cdc},
+nhóm rút ra bốn bài học chuyên môn cốt lõi:
+\begin{enumerate}
+  \item \textbf{Tín hiệu hướng giải quyết đúng gốc của mật độ không đều và kết nối yếu, nhưng có
+        điều kiện hình học rõ ràng.} Thay câu hỏi ``vùng này dày hay thưa'' bằng ``láng giềng có
+        bao quanh từ mọi hướng không'' giúp DCM bất biến theo tịnh tiến và co giãn đồng nhất, cho
+        phép CDC đạt tuyệt đối $\text{ACC}=\text{NMI}=\text{ARI}=1{,}0000$ trên DS1 và DS3, đồng
+        thời tránh được thế khó của bán kính toàn cục trên DBSCAN (Hình~\ref{fig:ds2-dilemma}).
+        Tuy vậy, thí nghiệm trên Palmer Penguins ($\text{ARI} \le 0{,}034$ trên 84 cấu hình) chứng
+        minh cơ chế hàng rào biên mất hiệu lực khi các cụm tự nhiên chồng lấn liên tục và không có
+        khoảng trống hướng rõ ràng.
+  \item \textbf{Bán kính địa phương $r_i$ là thành phần thiết yếu nhưng hai lưỡi.} Thí nghiệm cắt
+        bỏ tự thiết kế trên DS2 cho thấy thay $r_i$ bằng trung vị toàn cục $r_{\mathrm{med}} =
+        0{,}8322$ làm cụm thưa 20 điểm vỡ nát thành 12 mảnh rời (tổng số cụm nhảy từ 5 lên 17),
+        khẳng định vai trò không thể thay thế của bán kính địa phương trong việc giữ liên thông
+        cụm thưa. Đồng thời, chính $r_i$ lớn ở cụm thưa (tới $4{,}32$) tạo ra 3 cạnh xuyên lớp
+        sang cụm dày kế cận dưới đúng điều kiện~\eqref{eq:cdc-edge}, và phơi bày nghịch lý của
+        độ đo tổng hợp ARI (tăng lên $0{,}9952$ dù cụm thưa đã bị phá vỡ hoàn toàn).
+  \item \textbf{Khoảng cách giữa mô tả toán học và mã nguồn thực thi.} Việc cài đặt độc lập từ
+        phương trình~(1)--(4) của bài gốc (tương ứng~\eqref{eq:cdc-dcm}--\eqref{eq:cdc-edge} trong
+        báo cáo) và đối chiếu có kiểm soát với mã Python công khai của tác
+        giả~\cite{peng2022toolkit} giúp nhóm phát hiện hai khác biệt mang tính hệ thống: xử lý
+        điểm trùng tọa độ (DS1 có 25 cặp trùng làm mã Python gốc tách thừa thành 11 cụm) và vòng
+        lặp kết nối phụ thuộc thứ tự hàng trong mã gốc (chỉ đạt $\text{ARI}=1{,}0000$ trên $9/20$
+        hoán vị ngẫu nhiên của DS2). Bài học rút ra là chỉ khi cô lập từng bước (gộp trùng, ngưỡng
+        cắt, quy tắc nối, gán biên) mới giải thích được nguyên nhân sai lệch một cách có căn cứ.
+  \item \textbf{Vai trò quyết định của tiền xử lý và phép nhúng trong đánh giá công bằng.} Trên
+        ORL, chạy K-means trên cùng không gian UMAP 2D tăng ARI từ $0{,}607$ (Gabor) lên $0{,}812$,
+        vượt cả CDC của nhóm ($0{,}730 \pm 0{,}059$) lẫn mã gốc ($0{,}742 \pm 0{,}046$). Tương tự,
+        chuẩn hóa z-score trên Palmer Penguins làm đổi gần một nửa tập 13 láng giềng (Jaccard
+        $0{,}525$). Điều này cho thấy mọi so sánh phân cụm trên dữ liệu nhiều chiều cần đặt các
+        phương pháp trên cùng không gian biểu diễn và báo cáo đầy đủ biến động qua nhiều seed.
+\end{enumerate}
+
+\subsection{Khó khăn gặp phải}
+
+Trong suốt đồ án, nhóm gặp năm khó khăn thực tế và đã xử lý theo hướng minh bạch, kiểm chứng được:
+\begin{itemize}
+  \item \textbf{Thiếu thông số và quy trình tiền xử lý trong bài báo gốc:} bài báo không nêu rõ
+        việc sử dụng PCA~80 chiều và UMAP~2D cho ORL, không công bố seed, số lần chạy của Hình~5d
+        hay tham số baseline của Hình~1; nhóm phải đối chiếu \texttt{main.m}~\cite{peng2022toolkit}
+        và công khai rõ các thiết lập dùng số lớp thật (K-means, CDP) hoặc chọn oracle (DBSCAN).
+  \item \textbf{Khác biệt nền tảng của UMAP:} phụ lục~\cite{peng2022supp} thừa nhận UMAP thay đổi
+        theo hệ điều hành, còn bản tác giả chạy trên MATLAB trong khi nhóm chạy bằng
+        \texttt{umap-learn} Python, khiến kết quả ORL chỉ đối chiếu được ở mức phân phối và đặt
+        nhiều giả thuyết cần tách bạch khỏi nguyên nhân đã kiểm chứng.
+  \item \textbf{Trường hợp biên số học và dữ liệu trùng tọa độ:} DS1 (25 cặp) và Penguins (4 cặp)
+        chứa các bản ghi trùng tọa độ khiến vectơ hướng bằng $0$, buộc nhóm xây dựng đặc tả gộp vị
+        trí, phá hòa theo thứ tự từ điển, dùng \texttt{hypot}, tổng bù sai số \texttt{fsum} và
+        số học thập phân chính xác cho $\lfloor n\rho \rfloor$, kèm 25 ca kiểm thử tự động.
+  \item \textbf{Điểm bất nhất ký hiệu trong mở rộng nhiều chiều:} phương trình~(19) của bài in song
+        song $\Gamma(d-1)$ và $(d-1)!$, còn thực nghiệm số của nhóm bằng phản ví dụ tứ diện 3D cho
+        thấy DCM tính từ diện tích đơn hình phẳng có thể đảo thứ tự so với góc khối chính xác.
+  \item \textbf{Rào cản tiếp cận toàn văn tham chiếu:} nhóm không truy cập được toàn văn IEEE của
+        LGC~\cite{wang2018lgc} (\texttt{10.1109/TCYB.2017.2695218}) để xác minh chính xác công thức
+        LRF/CE/CO và quy tắc nối có suy giảm, nên chọn để trống cột LGC thay vì tự cài một biến thể
+        phỏng đoán.
+\end{itemize}
+
+\subsection{Hướng phát triển tiếp theo}
+
+Từ các hạn chế đã kiểm chứng ở Mục~\ref{sec:critique} và Mục~\ref{sec:experiments}, nhóm đề xuất
+bốn hướng nghiên cứu mở rộng khả thi:
+\begin{enumerate}
+  \item \textbf{Ngưỡng DCM thích nghi cục bộ:} thay ngưỡng toàn cục $\tau$ (hoặc tỷ lệ $\rho$ áp
+        đồng đều cả bộ dữ liệu) bằng chuẩn hóa thứ hạng DCM theo vùng lân cận nhằm giảm tình trạng
+        bỏ sót biên ở ranh giới giữa cụm thưa và cụm dày như trường hợp Lớp~1--4 trên DS2.
+  \item \textbf{Ràng buộc bán kính chéo và chỉ mục cho đĩa bán kính biến thiên:} bổ sung kiểm tra
+        ràng buộc hướng hoặc phân tầng chỉ mục không gian theo chặn trên của $r_i$ để vừa hạn chế
+        cạnh dài bất thường từ cụm thưa, vừa giảm chi phí kiểm tra cặp nội bộ $O(m^2)$ trên tập dữ
+        liệu lớn mà vẫn bảo toàn tính bất biến hoán vị.
+  \item \textbf{Đánh giá chuẩn hóa trên dữ liệu thực không giám sát:} lặp lại thực nghiệm ORL và
+        các bộ UCI bằng cách chạy mọi phương pháp trên cùng không gian biểu diễn, dùng ước lượng
+        tự động cho $k$ và ngưỡng TIN (không dùng nhãn chọn tham số) và báo cáo phân phối qua nhiều
+        seed UMAP.
+  \item \textbf{Cải tiến DCM nhiều chiều theo góc khối chính xác:} đánh giá việc thay diện tích đơn
+        hình phẳng bằng góc khối cầu (như công thức van Oosterom--Strackee~\cite{vanoosterom1983solid}
+        trong 3D) và kiểm soát rõ điều kiện gốc tọa độ nằm trong bao lồi của các hướng láng giềng.
+\end{enumerate}

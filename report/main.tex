@@ -1,0 +1,115 @@
+% =====================================================================================
+% Báo cáo đồ án Phân cụm và ứng dụng (IEEE Conference Format, biên dịch bằng XeLaTeX).
+% Lệnh biên dịch từ thư mục report/:
+%   xelatex main.tex && bibtex main && xelatex main.tex && xelatex main.tex
+% Sau đó chép report/main.pdf ra Report.pdf ở thư mục gốc repository.
+% =====================================================================================
+\documentclass[conference]{IEEEtran}
+
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont[Scale=0.88]{Consolas}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{placeins}
+\usepackage[hidelinks]{hyperref}
+
+% Nới ngưỡng chứa float để bảng lớn (như bảng tổng hợp phê bình) không bị dồn về cuối bài.
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\dbltopfraction}{0.95}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.75}
+\renewcommand{\dblfloatpagefraction}{0.75}
+
+% Việt hóa nhãn chuẩn của IEEEtran để đồng bộ với cách tham chiếu trong văn bản.
+\renewcommand{\abstractname}{Tóm tắt}
+\renewcommand{\IEEEkeywordsname}{Từ khóa}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\thetable}{\arabic{table}}
+
+\graphicspath{{./}}
+\emergencystretch=1.5em
+\addtolength{\dbltextfloatsep}{-4pt}
+
+\title{Đọc hiểu, phân tích phê bình và tái hiện thực nghiệm thuật toán phân cụm CDC}
+
+\author{
+  \IEEEauthorblockN{Nguyễn Văn Minh}
+  \IEEEauthorblockA{MSSV: 24127205 (Thành viên 1)\\
+    Bộ môn Khoa học Máy tính\\
+    Đồ án Phân cụm và Ứng dụng}
+  \and
+  \IEEEauthorblockN{Lưu Minh Quân}
+  \IEEEauthorblockA{MSSV: 24127223 (Thành viên 2)\\
+    Bộ môn Khoa học Máy tính\\
+    Đồ án Phân cụm và Ứng dụng}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Phân cụm dữ liệu có mật độ không đồng đều (\emph{heterogeneous density}) và kết nối yếu
+(\emph{weak connectivity}) là thách thức kinh điển đối với cả các phương pháp phân hoạch như
+K-means, CDP lẫn các phương pháp dựa trên mật độ như DBSCAN. Báo cáo này trình bày kết quả đọc
+hiểu, phân tích phê bình và tái hiện thực nghiệm độc lập bài báo \emph{Clustering by measuring
+local direction centrality for data with heterogeneous density and weak connectivity} (CDC) của
+Peng và cộng sự đăng trên \emph{Nature Communications} năm 2022. Ý tưởng cốt lõi của CDC là thay
+việc đo mật độ địa phương bằng độ đo trung tâm theo hướng (\emph{Direction Centrality Metric},
+DCM) dựa trên phương sai các khoảng góc giữa $k$ láng giềng gần nhất để phân tách điểm nội bộ và
+điểm biên, sau đó giới hạn kết nối giữa các điểm nội bộ bằng bán kính với tới đến điểm biên gần
+nhất nhằm ngăn kết nối xuyên cụm mà vẫn giữ trọn cụm thưa.
+
+Nhóm phân tích đầy đủ ký hiệu, cấu trúc thuật toán, tính chất bất biến, mở rộng nhiều chiều và độ
+phức tạp thời gian--bộ nhớ, đồng thời chỉ ra một phản ví dụ hình học 3D cho thấy công thức DCM
+nhiều chiều xấp xỉ theo diện tích đơn hình phẳng có thể đảo thứ tự so với góc khối chính xác. Về
+thực nghiệm, nhóm tự cài đặt độc lập CDC~2D (\texttt{src/cdc.py}) và CDP (\texttt{src/cdp.py})
+bằng Python, triển khai bốn notebook \emph{marimo} chạy sạch bằng \emph{Run All} và ghi nhận
+đầy đủ 20 lượt chạy công khai trên Weights \& Biases, đối chiếu với mã Python công khai của tác
+giả mà không sao chép. Trên dữ liệu tổng hợp (Hình~1), CDC của nhóm đạt tuyệt đối
+$\text{ACC}=\text{NMI}=\text{ARI}=1{,}0000$ trên DS1 (10 cụm) và DS3 (7 cụm); trên DS2 đạt
+$\text{ARI}=0{,}9520$ (5 cụm) do 3 cạnh xuyên lớp xuất hiện dưới đúng điều kiện kết nối của bài
+báo, trong khi mã Python tác giả đạt $1{,}0000$ nhờ vòng lặp phụ thuộc thứ tự hàng (chỉ lặp lại
+được ở $9/20$ hoán vị ngẫu nhiên). Thí nghiệm cắt bỏ (\emph{ablation study}) tự thiết kế trên DS2
+chứng minh thay bán kính địa phương $r_i$ bằng trung vị toàn cục $r_{\mathrm{med}}=0{,}8322$ làm
+cụm thưa 20 điểm vỡ thành 12 mảnh rời (17 cụm) dù ARI tổng hợp tăng lên $0{,}9952$. Trên bộ ảnh
+khuôn mặt ORL (20 seed UMAP~2D, đối chiếu Hình~5d), CDC nhóm đạt $\text{ACC}=0{,}767\pm0{,}029$,
+$\text{NMI}=0{,}934\pm0{,}009$ và $\text{ARI}=0{,}730\pm0{,}059$ (tốt nhất $0{,}824$, lệch
+$10{,}4\%$ so với mốc $0{,}9202$ của bài), bám rất sát mã gốc trên cùng không gian nhúng
+($\text{ARI}=0{,}742$) nhưng thấp hơn K-means trên chính không gian UMAP đó ($0{,}812$). Cuối
+cùng, trên tập dữ liệu mới Palmer Penguins (342 mẫu, 2 chiều mỏ chuẩn hóa), cả CDC của nhóm
+($\text{ARI}=0{,}003$ mặc định; $0{,}034$ tốt nhất trên 84 cấu hình) lẫn mã gốc ($0{,}080$) đều
+hợp nhất xuyên loài qua vùng chồng lấn liên tục, trái ngược với K-means ($\text{ARI}=0{,}826$),
+qua đó làm rõ giới hạn thực tế của giả định hàng rào biên.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Phân cụm (\emph{clustering}), độ đo trung tâm hướng (DCM), CDC, mật độ không đồng đều, kết nối
+yếu, tái hiện thực nghiệm, nghiên cứu cắt bỏ (\emph{ablation study}).
+\end{IEEEkeywords}
+
+\input{sections/01_introduction}
+\input{sections/02_methodology}
+
+\section{Phân tích phê bình}
+\label{sec:critique}
+\input{sections/03_critical_analysis}
+\input{sections/03_critical_evidence}
+
+\input{sections/04_experiments_tv1}
+\input{sections/04_experiments_tv2}
+\input{sections/05_conclusion}
+\FloatBarrier
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

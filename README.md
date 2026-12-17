@@ -102,4 +102,13 @@ Khi máy chưa đăng nhập W&B, các run được lưu cục bộ ở `wandb/o
 
 Bảng số liệu của từng notebook nằm trong `results/tables/` (`synthetic_summary.csv`, `ds2_radius_ablation.csv`, `orl_summary.csv`, `penguins_results.csv`, và các bảng đối chứng `*_reference_cdc*.csv`).
 
-Đặt `Report.pdf` ở gốc repo khi hoàn thành Phase 3.
+## Báo cáo
+
+- **Báo cáo hoàn chỉnh (IEEE conference, 13 trang — 12,5 trang nội dung chính + 12 tài liệu tham khảo):** [Report.pdf](Report.pdf)
+- **Mã nguồn LaTeX:** [report/main.tex](report/main.tex) ghép Chương 1–5 trong `report/sections/` và `report/references.bib`. Biên dịch lại từ thư mục `report/` bằng XeLaTeX + BibTeX:
+
+```powershell
+cd report
+xelatex main.tex; bibtex main; xelatex main.tex; xelatex main.tex
+Copy-Item main.pdf ..\Report.pdf -Force
+```

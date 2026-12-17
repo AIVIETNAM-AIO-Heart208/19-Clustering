@@ -2,7 +2,30 @@
 % Cần amsmath, amssymb, url và graphicx để dựng công thức, nguồn và hình vector.
 % Các khóa trích dẫn tương ứng với report/references.bib.
 \section{Phương pháp CDC}\label{sec:cdc-method}
-Cho $X=(x_1,\ldots,x_n)$ với $x_i\in \mathbb{R}^d$ là tọa độ làm việc sau tiền xử lý nếu có. CDC \cite{peng2022cdc} phân hoạch $n$ mẫu bằng khoảng cách Euclid $\delta$ mà không cần cấp trước số cụm. Ký hiệu $I$ và $B$ chỉ tập điểm nội bộ (còn gọi là điểm trong) và tập điểm biên. Hình~\ref{fig:cdc-pipeline} trình bày các bước tìm biên, kết nối và gán nhãn.
+Cho $X=(x_1,\ldots,x_n)$ với $x_i\in \mathbb{R}^d$ là tọa độ làm việc sau tiền xử lý nếu có. CDC \cite{peng2022cdc} phân hoạch $n$ mẫu bằng khoảng cách Euclid $\delta$ mà không cần cấp trước số cụm. Bài báo không phát biểu một hàm mục tiêu tối ưu hóa toàn cục cho CDC; thay vào đó, phân hoạch được xác định tường minh qua một quy trình hình học ba giai đoạn (tách điểm nội bộ/biên, dựng đồ thị liên thông nội bộ và gán nhãn biên). Ký hiệu $I$ và $B$ chỉ tập điểm nội bộ (còn gọi là điểm trong) và tập điểm biên. Bảng~\ref{tab:cdc-notation} thống nhất toàn bộ ký hiệu toán học dùng trong chương này (tránh trùng ký hiệu $d$ và $B$ trong bài gốc), còn Hình~\ref{fig:cdc-pipeline} trình bày tổng thể luồng dữ liệu.
+
+\begin{table}[t]
+\caption{Bảng ký hiệu toán học thống nhất cho phương pháp CDC}
+\label{tab:cdc-notation}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}l p{0.68\columnwidth}@{}}
+\toprule
+Ký hiệu & Ý nghĩa và miền giá trị \\
+\midrule
+$X, N, n, d$ & Tập tọa độ làm việc; số hàng gốc $N$, số vị trí phân biệt $n \le N$, số chiều làm việc $d \ge 2$ \\
+$\delta, k, N_i$ & Khoảng cách Euclid $\delta \ge 0$; số láng giềng $2 \le k < n$; tập $k$ láng giềng của $i$ (bỏ tâm) \\
+$\theta_{i,t}, a_{i,t}$ & Góc đã sắp trong $[0, 2\pi)$ và $k$ khoảng góc tuần hoàn liên tiếp ($\sum_t a_{i,t} = 2\pi$) \\
+$W_i, D_i$ & Phương sai khoảng góc thô ($W_i \ge 0$) và độ đo DCM chuẩn hóa ($D_i \in [0, 1]$ trong 2D) \\
+$\tau, \rho$ & Ngưỡng DCM trực tiếp ($\tau$) và tỷ lệ điểm nội bộ mục tiêu ($\rho \in (0, 1)$) \\
+$I, B, m, b$ & Tập chỉ số điểm nội bộ ($m = |I|$) và điểm biên ($b = |B|$, $m + b = n$) \\
+$r_i, G, E_G, e$ & Bán kính với tới của $i \in I$; đồ thị nội bộ $G=(I, E_G)$ và số cạnh $e = |E_G|$ \\
+$v_{i,h}, S_d, f_i$ & Độ đo phẳng đơn hình thứ $h$ trên bao lồi ($h = 1,\ldots,f_i$) và diện tích mặt cầu đơn vị $S_d$ \\
+$V, F, C, \widehat{b}$ & Số đỉnh, số tam giác giữ lại, số thành phần và số biên ước lượng trong lưới TIN 2D \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{figure}[t]
 \centering

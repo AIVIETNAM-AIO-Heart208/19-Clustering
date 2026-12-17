@@ -108,7 +108,7 @@ công bố và có thể khác \texttt{main.m}; (iii)~số $0{,}9202$ có thể 
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\columnwidth]{figures/orl_violin.pdf}
+  \includegraphics[width=0.80\columnwidth]{figures/orl_violin.pdf}
   \caption{Phân phối ACC, NMI, ARI trên ORL qua 20 seed (notebook \texttt{02\_orl\_faces.py}).
     Dấu thoi đen là tâm violin Hình~5d đọc xấp xỉ.}
   \label{fig:orl-violin}
@@ -116,6 +116,14 @@ công bố và có thể khác \texttt{main.m}; (iii)~số $0{,}9202$ có thể 
 
 \subsection{Dữ liệu mới: Palmer Penguins}
 \label{sec:exp-penguins}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.90\textwidth]{figures/penguins_clusters.pdf}
+  \caption{Kết quả phân cụm trên Palmer Penguins (notebook \texttt{04\_new\_dataset.py}). Dấu
+    $\times$ đánh dấu các mẫu bị gán sai loài sau ghép nhãn Hungarian.}
+  \label{fig:penguins-clusters}
+\end{figure*}
 
 \textbf{Thiết lập.} Bộ Palmer Penguins \cite{horst2020palmerpenguins} (bản \texttt{v0.1.0}) gồm 344 con chim cánh cụt thuộc
 ba loài. Nhóm dùng hai biến chiều dài và độ sâu mỏ, bỏ 2 con thiếu số đo, còn 342 mẫu (Adelie
@@ -168,11 +176,3 @@ giáp vẫn có láng giềng bao quanh từ loài kế cận nên nhận DCM th
 đồ thị nội bộ nối xuyên loài. Kết quả cho thấy giả định ``khe giữa các cụm đủ rộng để tạo hàng rào
 biên khép kín'' của CDC không thỏa mãn trên dữ liệu tự nhiên chồng lấn liên tục, trong khi K-means
 có lợi thế được cho trước đúng 3 cụm.
-
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=\textwidth]{figures/penguins_clusters.pdf}
-  \caption{Kết quả phân cụm trên Palmer Penguins (notebook \texttt{04\_new\_dataset.py}). Dấu
-    $\times$ đánh dấu các mẫu bị gán sai loài sau ghép nhãn Hungarian.}
-  \label{fig:penguins-clusters}
-\end{figure*}
