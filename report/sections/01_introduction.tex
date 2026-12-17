@@ -155,8 +155,8 @@ làm LGC chia sai điểm trong và điểm biên.
 
 K-means~\cite{lloyd1982pcm} gán mỗi điểm cho tâm gần nhất. Vì vậy mỗi cụm là một vùng lồi
 (\emph{convex}) quanh tâm, và K-means không tìm được cụm hình vòng hay hình cong. Trên DS2,
-K-means tách được hai cụm nối yếu, nhưng cắt cụm vòng làm đôi và gộp nửa vòng với cụm nhỏ bên
-trong (ARI $0{,}783$, Mục~\ref{sec:experiments}). K-means còn cần biết trước số cụm, điều mà các
+K-means tách được hai cụm nối yếu, nhưng cắt đôi cả cụm vòng lẫn cụm đảo nhỏ bên trong vòng, rồi
+ghép mỗi nửa vòng với một phần cụm đảo (ARI $0{,}783$, Mục~\ref{sec:experiments}). K-means còn cần biết trước số cụm, điều mà các
 phương pháp liên thông và CDC không đòi hỏi.
 
 \subsubsection{Tóm tắt}

@@ -415,7 +415,7 @@ def _(
         _table.append(_row)
     for _name in ("Co-Reg", "PMLRSSC", "CMLRSSC"):
         _table.append({"Phương pháp": f"{_name} (bài báo, ~)", "Số lần chạy": "—",
-                       **{m: f"~{PAPER_FIG5D[_name][m]:.2f}" for m in ("ACC", "NMI", "ARI")},
+                       **{m: f"~{PAPER_FIG5D[_name][m]:g}" for m in ("ACC", "NMI", "ARI")},
                        "Số cụm (TB)": "—"})
 
     _dev = []

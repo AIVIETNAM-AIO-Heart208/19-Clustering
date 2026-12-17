@@ -6,9 +6,11 @@ Các hàm trong `src/data.py` tự tải dữ liệu về thư mục này khi ch
 
 | Bộ dữ liệu | Nguồn | Hàm |
 |---|---|---|
-| DS1–DS3 | [Toolkit của tác giả CDC](https://github.com/ZPGuiGroupWhu/ClusteringDirectionCentrality), `Toolkit/Synthetic Data Analysis/SyntheticDatasets/` | `load_synthetic(name)` |
+| DS1–DS3 | [Toolkit của tác giả CDC](https://github.com/ZPGuiGroupWhu/ClusteringDirectionCentrality), commit `8569c6a`, `Toolkit/Synthetic Data Analysis/SyntheticDatasets/` | `load_synthetic(name)` |
 | ORL | Bài báo dẫn [Kaggle](https://www.kaggle.com/datasets/jagadeeshkasaraneni/orlfaces). Nhóm dùng bản PGM trong repo tác giả ở commit `8569c6a`, `Toolkit/Face Recognition/ORL Face/<người>/<ảnh>.pgm` (400 ảnh 92 × 112, khoảng 5 MB) | `load_orl()` |
 | Palmer Penguins | Horst, Hill và Gorman (2020), bản `v0.1.0` của [repo chính thức](https://github.com/allisonhorst/palmerpenguins), file `inst/extdata/penguins.csv` ([trang dữ liệu](https://allisonhorst.github.io/palmerpenguins/)) | `load_penguins()` |
+
+SHA-256 của từng file (3 bộ tổng hợp, `penguins.csv` và 400 ảnh ORL) nằm trong [SHA256SUMS](SHA256SUMS). Kiểm bằng `python scripts/verify_data.py` từ thư mục gốc repo, hoặc `sha256sum -c data/SHA256SUMS` trên Git Bash.
 
 ## Đầu vào cho các thuật toán
 

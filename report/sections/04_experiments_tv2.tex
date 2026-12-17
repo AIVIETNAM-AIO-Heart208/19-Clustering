@@ -20,7 +20,9 @@ ngày 17/12/2026. Đây là bước duy nhất dùng thư viện ngoài; CDC do 
 CDC dùng $k=5$, $\rho=0{,}70$. Bài báo không ghi số lần chạy, nên nhóm chạy 20 seed ($0$--$19$);
 mỗi seed cố định UMAP và khởi tạo K-means ($40$ cụm, một lần khởi tạo). Nhóm chạy K-means trên
 hai đầu vào: đặc trưng Gabor, tương ứng cột K-means trong Hình~5d của bài báo, và cùng embedding UMAP mà CDC
-dùng. Co-Reg, PMLRSSC và CMLRSSC chỉ lấy số tác giả báo cáo. NMI chuẩn hóa theo căn bậc hai tích
+dùng. Co-Reg (\emph{Co-Regularized multi-view subspace clustering}), PMLRSSC và CMLRSSC (\emph{Pairwise/Centroid
+Multi-view Low-Rank Sparse Subspace Clustering}) là các phương pháp phân cụm không gian con đa góc nhìn
+(dùng nhiều biểu diễn của cùng dữ liệu); nhóm chỉ lấy số tác giả báo cáo. NMI chuẩn hóa theo căn bậc hai tích
 hai entropy, ACC dùng thuật toán Hungarian (ghép cặp cụm với lớp sao cho số mẫu đúng nhiều nhất), như Supplementary Note~3.
 
 \begin{table}[t]

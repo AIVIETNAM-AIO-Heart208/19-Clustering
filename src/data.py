@@ -20,10 +20,11 @@ __all__ = [
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
-# Dữ liệu tổng hợp do tác giả CDC công bố (mục Data availability của bài báo).
+# Dữ liệu tổng hợp do tác giả CDC công bố (mục Data availability của bài báo), ghim cùng
+# commit với ORL; SHA-256 của từng file ghi trong data/SHA256SUMS.
 _SYNTHETIC_URL = (
     "https://raw.githubusercontent.com/ZPGuiGroupWhu/ClusteringDirectionCentrality/"
-    "master/Toolkit/Synthetic%20Data%20Analysis/SyntheticDatasets/{name}.txt"
+    "8569c6ad6b60a74bc471701030301e3619c1a3b3/Toolkit/Synthetic%20Data%20Analysis/SyntheticDatasets/{name}.txt"
 )
 
 

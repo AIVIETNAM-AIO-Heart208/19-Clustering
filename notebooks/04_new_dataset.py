@@ -482,7 +482,7 @@ def _(mo):
 
 
 @app.cell
-def _(CDC_DEFAULT, csv, md_table, mo):
+def _(CDC_DEFAULT, csv, md_table, mo, np):
     _path = mo.notebook_dir().parent / "results" / "tables" / "penguins_reference_cdc_grid.csv"
     reference_grid = []
     if _path.exists():
@@ -501,7 +501,7 @@ def _(CDC_DEFAULT, csv, md_table, mo):
         _out = mo.md(
             "**Bảng 4.** CDC của tác giả trên Penguins.\n\n" + md_table(_rows)
             + f"\n\nTrên cả lưới {len(reference_grid)} cấu hình, ARI cao nhất chỉ {_ari[-1]:.4f}, trung vị "
-            f"{_ari[len(_ari) // 2]:.4f}; số cụm từ {int(min(r['n_clusters'] for r in reference_grid))} đến "
+            f"{np.median(_ari):.4f}; số cụm từ {int(min(r['n_clusters'] for r in reference_grid))} đến "
             f"{int(max(r['n_clusters'] for r in reference_grid))}."
         )
     _out
