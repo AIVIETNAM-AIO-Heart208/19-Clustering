@@ -58,7 +58,7 @@ Lịch mẫu gồm 4 tuần. Có thể đổi ngày theo hạn nộp và giữ n
 - [x] **TV2 · Repository.** Đặt `Report.pdf` ngang cấp `README.md`, PDF bài gốc trong `paper/`. README có tên, MSSV, phân công thực tế, hướng dẫn cài/chạy, nguồn dữ liệu, link project W&B và bảng ánh xạ từng notebook với link Molab và run W&B. Nếu dùng dữ liệu lớn, ưu tiên bộ đã có trên Hugging Face hoặc Kaggle. Với dữ liệu lớn cần tự lưu trữ, dùng một trong hai nền tảng này và đặt link trong README.
 - [x] **Kiểm tra chéo.** TV1 chạy **Run All** notebook 02 và 04. TV2 chạy **Run All** notebook 01 và 03. Đối chiếu số trong báo cáo với notebook và W&B. Mở các link GitHub, Molab, W&B ở chế độ chưa đăng nhập để kiểm tra quyền xem.
   - 17/12, TV2: Run All sạch cả bốn notebook (01, 02, 03, 04); ACC, NMI, ARI, số cụm trùng khớp 100% với `results/tables/` đã commit (chỉ khác thời gian chạy). Repo GitHub, file Colab và project W&B (20 run) mở được khi chưa đăng nhập.
-  - 17/12, TV1: Đã chạy sạch notebook 02 và 04 trên máy cục bộ (khớp 100% bảng `results/tables/`), biên dịch và đối chiếu toàn bộ số liệu giữa `Report.pdf` (13 trang IEEE, 0 lỗi/cảnh báo dàn trang), 4 notebook và W&B.
+  - 17/12, TV1: Đã chạy sạch notebook 02 và 04 trên máy cục bộ (khớp 100% bảng `results/tables/`), biên dịch và đối chiếu toàn bộ số liệu giữa `Report.pdf` (14 trang IEEE, 0 lỗi/cảnh báo dàn trang), 4 notebook và W&B.
 - [ ] **Cả nhóm · Nộp bài.** TV2 nộp duy nhất link public GitHub repository lên Moodle. TV1 kiểm tra lại link đã nộp và mở thử `Report.pdf`, các link Colab và W&B ở chế độ chưa đăng nhập.
 
 ### Tài liệu làm việc

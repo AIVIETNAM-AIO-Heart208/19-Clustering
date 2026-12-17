@@ -158,6 +158,32 @@ def check_ds1(path):
     print("DS1: 999 rows, 974 locations, 25 pairs, no conflicting labels.")
 
 
+def check_origin_outside_hull():
+    """Verify the first-octant 3D counterexample where the origin lies strictly outside the hull."""
+    inv_sqrt3 = 1.0 / (3.0**0.5)
+    points = [(1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0), (inv_sqrt3, inv_sqrt3, inv_sqrt3)]
+    # Exact barycentric weights of (0,0,0): w1=w2=w3=1/(3-sqrt(3)), w4=-sqrt(3)/(3-sqrt(3)) < 0
+    denom = 3.0 - 3.0**0.5
+    weights = [1.0 / denom, 1.0 / denom, 1.0 / denom, -(3.0**0.5) / denom]
+    assert isclose(fsum(weights), 1.0, rel_tol=1e-14)
+    assert weights[3] < -1.0  # strictly negative => origin is strictly outside the convex hull
+    assert all(abs(fsum(w * x for w, x in zip(weights, col))) < 1e-14 for col in zip(*points))
+
+    areas, solid_angles = [], []
+    for a, b, c in combinations(points, 3):
+        u, v = subtract(b, a), subtract(c, a)
+        areas.append(hypot(*cross(u, v)) / 2.0)
+        det_abc = abs(dot(a, cross(b, c)))
+        solid_angles.append(2.0 * atan2(det_abc, 1.0 + dot(a, b) + dot(a, c) + dot(b, c)))
+    sphere_area = 4.0 * pi
+    # Front face covers pi/2; three back faces partition the exact same octant (sum = pi/2), total = pi.
+    assert isclose(fsum(solid_angles), pi, rel_tol=1e-14)
+    correction = (sphere_area - fsum(areas)) / 4.0
+    flat_dcm = 4.0 * fsum((a + correction - sphere_area / 4.0) ** 2 for a in areas) / (3.0 * sphere_area**2)
+    assert isclose(flat_dcm, 0.00128528, abs_tol=1e-8)
+    return flat_dcm, fsum(solid_angles), weights[3]
+
+
 def main():
     """Run the checks and print the recomputed solid-angle counterexample."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -166,6 +192,7 @@ def main():
     check_angles()
     check_graph()
     check_rank_and_euler()
+    out_dcm, out_omega, out_w4 = check_origin_outside_hull()
     first = tetrahedron_scores((-1, -1, -1))
     second = tetrahedron_scores((-1, -1, -12))
     expected_scores = [
@@ -179,6 +206,7 @@ def main():
     ):
         print(f"{coordinates}: flat DCM {flat:.10f}, solid-angle DCM {solid:.10f}, "
               f"MATLAB expression {matlab:.10f}")
+    print(f"Origin outside hull (first octant): w4={out_w4:.6f}, sum(Omega)={out_omega:.6f} (pi), flat DCM={out_dcm:.8f}")
     if args.ds1 is not None:
         check_ds1(args.ds1)
     print("CDC mathematical checks passed.")

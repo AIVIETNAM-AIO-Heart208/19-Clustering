@@ -1,6 +1,6 @@
 import marimo
 
-__generated_with = "0.26.0"
+__generated_with = "0.26.1"
 app = marimo.App(width="medium")
 
 
@@ -56,10 +56,10 @@ def _(mo):
     from src.tracking import log_figure, log_result, log_table, tracked_run
 
     return (
-        csv,
         NearestNeighbors,
         StandardScaler,
         contingency_matrix,
+        csv,
         evaluate,
         load_penguins,
         log_figure,
@@ -95,7 +95,6 @@ def _(mo):
     - **Vùng chồng lấn**: một điểm thuộc vùng chồng lấn nếu trong 10 láng giềng gần nhất (trên
       dữ liệu đã chuẩn hóa) có ít nhất một con khác loài.
     """)
-    return
 
 
 @app.cell
@@ -123,7 +122,6 @@ def _(mo):
     mo.md(r"""
     ## 2. Dữ liệu và xử lý giá trị thiếu
     """)
-    return
 
 
 @app.cell
@@ -167,7 +165,6 @@ def _(mo):
     Vùng chồng lấn được xác định chỉ từ dữ liệu và nhãn, chưa dùng thuật toán nào. Sau đó
     notebook so độ chính xác của từng phương pháp bên trong và bên ngoài vùng này.
     """)
-    return
 
 
 @app.cell
@@ -203,7 +200,6 @@ def _(mo):
     mo.md(r"""
     ## 4. K-means
     """)
-    return
 
 
 @app.cell
@@ -227,11 +223,21 @@ def _(mo):
     Notebook gọi bắt buộc `cdc(X, k=..., ratio=...)` trong `src/cdc.py` do TV1 cài trên 342 mẫu
     chuẩn hóa (338 vị trí phân biệt sau khi gộp 4 cặp đồng vị trí).
     """)
-    return
 
 
 @app.cell
-def _(CDC_DEFAULT_RATIO, RATIO_GRID, X, evaluate, math, mo, np, plt, time, y_true):
+def _(
+    CDC_DEFAULT_RATIO,
+    RATIO_GRID,
+    X,
+    evaluate,
+    math,
+    mo,
+    np,
+    plt,
+    time,
+    y_true,
+):
     from src.cdc import cdc as _cdc
 
     _n = X.shape[0]
@@ -295,7 +301,6 @@ def _(mo):
     Độ chính xác trong và ngoài vùng chồng lấn được tính sau khi ghép cụm với loài bằng
     Hungarian, như ACC. Cụm thừa không ghép được với loài nào thì tính là sai.
     """)
-    return
 
 
 @app.cell
@@ -388,7 +393,18 @@ def _(mo):
 
 
 @app.cell
-def _(CDC_DEFAULT, KMEANS_N_INIT, SEEDS, X, X_raw, evaluate, mo, np, run_kmeans, y_true):
+def _(
+    CDC_DEFAULT,
+    KMEANS_N_INIT,
+    SEEDS,
+    X,
+    X_raw,
+    evaluate,
+    mo,
+    np,
+    run_kmeans,
+    y_true,
+):
     from sklearn.neighbors import NearestNeighbors as _NN
 
     _k = CDC_DEFAULT["k"]
@@ -486,6 +502,72 @@ def _(CDC_DEFAULT, csv, md_table, mo):
 
 
 @app.cell
+def _(
+    K_GRID,
+    RATIO_GRID,
+    X,
+    evaluate,
+    math,
+    md_table,
+    mo,
+    np,
+    reference_grid,
+    y_true,
+):
+    from src.cdc import assign_boundary_points as _assign_bnd, cdc as _cdc_iso
+
+    def _run_nonexpanding_loop(coords, k, ratio):
+        _, _det = _cdc_iso(coords, k=k, ratio=ratio, return_details=True)
+        _is_int = _det["is_internal"]
+        _r_all = _det["radii_all"]
+        _n = len(coords)
+        _cl = np.zeros(_n, dtype=int)
+        _mark = 1
+        for _i in range(_n):
+            if _is_int[_i] and _cl[_i] == 0:
+                _cl[_i] = _mark
+                for _j in range(_n):
+                    if _is_int[_j] and math.hypot(coords[_i, 0] - coords[_j, 0], coords[_i, 1] - coords[_j, 1]) <= _r_all[_i] + _r_all[_j]:
+                        if _cl[_j] == 0:
+                            _cl[_j] = _cl[_i]
+                        else:
+                            _cl[_cl == _cl[_j]] = _cl[_i]
+                _mark += 1
+        _ir, _br = np.flatnonzero(_is_int), np.flatnonzero(~_is_int)
+        _cl[_br] = _assign_bnd(coords[_br], coords[_ir], _cl[_ir])
+        return _cl
+
+    _iso_rows = []
+    for _k, _r in [(13, 0.90), (9, 0.70), (7, 0.70)]:
+        _s_cc = evaluate(y_true, _cdc_iso(X, k=_k, ratio=_r))
+        _s_lp = evaluate(y_true, _run_nonexpanding_loop(X, _k, _r))
+        _ref_m = next((r for r in reference_grid if int(r["k"]) == _k and abs(r["ratio"] - _r) < 1e-9), None)
+        _iso_rows.append(
+            {
+                "Cấu hình": f"(k={_k}, ratio={_r:.2f})",
+                "Nhóm (gộp trùng + CC)": f"ARI {_s_cc['ARI']:.4f} ({_s_cc['n_clusters']} cụm)",
+                "Mặt nạ nhóm + vòng lặp không mở rộng": f"ARI {_s_lp['ARI']:.4f} ({_s_lp['n_clusters']} cụm)",
+                "Mã gốc trên 342 hàng": "--" if _ref_m is None else f"ARI {_ref_m['ARI']:.4f} ({int(_ref_m['n_clusters'])} cụm)",
+            }
+        )
+    _max_loop_ari = max(
+        evaluate(y_true, _run_nonexpanding_loop(X, _k, _r))["ARI"]
+        for _k in K_GRID
+        for _r in RATIO_GRID
+    )
+    mo.md(
+        "**Bảng 5.** Cô lập nguyên nhân chênh lệch giữa CDC nhóm và mã Python tác giả trên Palmer Penguins.\n\n"
+        + md_table(_iso_rows)
+        + f"\n\nGiữ nguyên mặt nạ đã gộp 4 cặp trùng tọa độ của nhóm nhưng thay bước nối thành phần liên thông "
+        f"bằng vòng lặp chỉ mở rộng đỉnh chưa gán nhãn làm ARI trần trên 84 cấu hình tăng nhẹ từ `0.0338` lên "
+        f"`{_max_loop_ari:.4f}` (riêng tại `k=9, ratio=0.70` tăng từ 4 lên 6 cụm, ARI `0.0211 → 0.0391`). Phần chênh "
+        f"lệch còn lại tới `0.0796` của mã gốc trên 342 hàng đến từ 4 cặp đồng vị trí chưa được gộp trong mã tác giả "
+        f"(khi chạy nguyên mã gốc trên 338 vị trí đã gộp ở `k=9, ratio=0.70`, kết quả trùng tuyệt đối với bản nhóm: "
+        f"`4` cụm, ARI `0.0211`; ARI trần 84 cấu hình giảm còn `0.0252`)."
+    )
+
+
+@app.cell
 def _(mo):
     mo.md(r"""
     ## 7. Ghi lên W&B
@@ -493,7 +575,6 @@ def _(mo):
     Ghi một run cho K-means và, khi có CDC, một run cho mỗi cấu hình CDC báo cáo. Bảng dò lưới
     CDC được ghi kèm run cấu hình tốt nhất.
     """)
-    return
 
 
 @app.cell
@@ -536,7 +617,6 @@ def _(
                 log_figure(_run, "clusters", cluster_fig)
             _logged.append(_method)
     mo.md(f"Đã ghi {len(_logged)} run: {', '.join(_logged)}." if _logged else "Không ghi W&B (`LOG_TO_WANDB = False`).")
-    return
 
 
 @app.cell
@@ -560,8 +640,11 @@ def _(mo):
         ACC `0.5175`, NMI `0.1594`, ARI `0.0338`, `4` cụm (ACC trong vùng chồng lấn `0.32`, ngoài
         vùng `0.551`), trung vị ARI trên cả lưới là `0.0000` (số cụm từ `1` đến `4`). So với mã
         Python tác giả (tốt nhất tại `k = 9, ratio = 0.70`: ARI `0.0796`, `6` cụm; phạm vi `1`–`8`
-        cụm), cài đặt nhóm hợp nhất chặt hơn do lấy đầy đủ thành phần liên thông theo phương trình
-        (4) và gộp 4 cặp tọa độ trùng.
+        cụm), thử nghiệm cô lập ở Bảng 5 kiểm chứng hai nguyên nhân: (i) 4 cặp tọa độ trùng không
+        được gộp trong mã gốc là nguyên nhân chính tạo đỉnh `0.0796` (khi chạy mã gốc trên 338 vị
+        trí đã gộp, tại `k=9, ratio=0.70` trùng khớp `4` cụm, ARI `0.0211` và ARI trần toàn lưới
+        chỉ còn `0.0252`); (ii) vòng lặp nối không mở rộng đỉnh đã gán nhãn làm tăng nhẹ số cụm và
+        đẩy ARI trần từ `0.0338` lên `0.0446`.
     - **Kết luận về khả năng tổng quát hóa ngoài phạm vi bài báo:** CDC gần như thất bại trên
       Palmer Penguins ngay cả khi dò toàn bộ 84 cấu hình có dùng nhãn. Ba loài chim cánh cụt chạm
       nhau liên tục (50 mẫu = 15% nằm trong vùng chồng lấn); các điểm trong vùng tiếp giáp vẫn có
@@ -570,7 +653,6 @@ def _(mo):
       vùng chồng lấn. Điều này xác nhận rằng giả định "có khoảng trống hướng đủ rõ để hình thành
       hàng rào biên bao kín cụm" của CDC khó thỏa mãn trên dữ liệu tự nhiên chồng lấn liên tục.
     """)
-    return
 
 
 if __name__ == "__main__":

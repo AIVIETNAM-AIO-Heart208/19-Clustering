@@ -239,6 +239,7 @@ def _(
         X,
         ablation_table,
         b_coords,
+        b_idx,
         det,
         edges_added,
         edges_kept,
@@ -257,6 +258,7 @@ def _(
         scores_std,
         t_abl,
         t_std,
+        u_coords,
         y_true,
         y_u,
     )
@@ -448,6 +450,84 @@ def _(
 
 
 @app.cell
+def _(mo):
+    mo.md(r"""
+    ### Khảo sát thêm các mốc bán kính hằng ($Q_{25}$, $Q_{50}$, trung bình, $Q_{75}$, $Q_{90}$)
+
+    Để kiểm tra xem có tồn tại *bất kỳ* bán kính hằng toàn cục nào vừa giữ trọn cụm thưa Lớp 4
+    vừa tránh gộp nhầm các cụm dày hay không, ta lặp lại đúng quy tắc nối trên cùng mặt nạ
+    $(307\text{ nội bộ},\,152\text{ biên})$ tại năm mốc phân vị của $r_i$.
+    """)
+
+
+@app.cell
+def _(
+    assign_boundary_points,
+    b_coords,
+    b_idx,
+    connect_internal_points,
+    det,
+    evaluate,
+    i_coords,
+    i_idx,
+    md_table,
+    mo,
+    np,
+    r_orig,
+    u_coords,
+    y_true,
+    y_u,
+):
+    quantile_rows = []
+    _y_int = y_u[i_idx]
+    for _label, _r_val in [
+        ("Q25", float(np.quantile(r_orig, 0.25))),
+        ("Q50 (trung vị)", float(np.median(r_orig))),
+        ("Trung bình", float(np.mean(r_orig))),
+        ("Q75", float(np.quantile(r_orig, 0.75))),
+        ("Q90", float(np.quantile(r_orig, 0.90))),
+    ]:
+        _il, _ne, _edges = connect_internal_points(i_coords, np.full_like(r_orig, _r_val), return_edges=True)
+        _bl = assign_boundary_points(b_coords, i_coords, _il)
+        _ul = np.empty(len(u_coords), dtype=int)
+        _ul[i_idx] = _il
+        _ul[b_idx] = _bl
+        _lbl = _ul[det["inverse_indices"]]
+        _sc = evaluate(y_true, _lbl)
+        _cross = [
+            f"{min(int(_y_int[u]), int(_y_int[v]))}-{max(int(_y_int[u]), int(_y_int[v]))}"
+            for u, v in _edges
+            if _y_int[u] != _y_int[v]
+        ]
+        _pairs = ", ".join(sorted(set(_cross))) if _cross else "--"
+        _sparse_pcs = int(np.unique(_il[_y_int == 4]).size)
+        quantile_rows.append(
+            {
+                "Mốc": _label,
+                "r_const": round(_r_val, 4),
+                "2*r_const": round(2.0 * _r_val, 4),
+                "Số cạnh": int(_ne),
+                "Cạnh xuyên lớp": len(_cross),
+                "Cặp xuyên": _pairs,
+                "Số cụm": int(_sc["n_clusters"]),
+                "Mảnh cụm thưa": _sparse_pcs,
+                "ACC": round(_sc["ACC"], 4),
+                "NMI": round(_sc["NMI"], 4),
+                "ARI": round(_sc["ARI"], 4),
+            }
+        )
+    mo.md(
+        "**Bảng 4.** Quét các mốc bán kính hằng trên cùng mặt nạ nội bộ/biên của DS2.\n\n"
+        + md_table(quantile_rows)
+        + "\n\n**Nhận xét:** Không tồn tại bán kính hằng nào thỏa đồng thời hai mục tiêu: ở $Q_{25}$ và "
+        "$Q_{50}$ cụm thưa vỡ thành 12 mảnh; tăng tới `mean` ($1.018$) đã phát sinh 5 cạnh nối nhầm "
+        "vòng–đảo (Lớp 2–3) trong khi cụm thưa vẫn vỡ thành 8 mảnh; chỉ tới $Q_{90}$ ($1.927$) cụm thưa "
+        "mới liền 1 khối thì 461 cạnh xuyên lớp đã gộp cả vòng–đảo lẫn cặp nối yếu Lớp 5–6 (ARI tụt còn `0.7658`)."
+    )
+    return (quantile_rows,)
+
+
+@app.cell
 def _(
     CDC_PARAMS,
     DATASET,
@@ -466,6 +546,7 @@ def _(
     mo,
     n_edges_abl,
     n_edges_std,
+    quantile_rows,
     r_med,
     r_orig,
     radius_by_class,
@@ -488,6 +569,11 @@ def _(
         _w = csv.DictWriter(_fh, fieldnames=list(radius_by_class[0].keys()))
         _w.writeheader()
         _w.writerows(radius_by_class)
+
+    with open(_tables / "ds2_radius_quantiles.csv", "w", newline="", encoding="utf-8") as _fh:
+        _w = csv.DictWriter(_fh, fieldnames=list(quantile_rows[0].keys()))
+        _w.writeheader()
+        _w.writerows(quantile_rows)
 
     with open(_labels / "DS2_radius_ablation.csv", "w", newline="", encoding="utf-8") as _fh:
         _w = csv.writer(_fh)
@@ -527,7 +613,8 @@ def _(
     )
     mo.md(
         "Đã lưu `results/tables/ds2_radius_ablation.csv`, `ds2_radius_by_class.csv`, "
-        "`results/labels/DS2_radius_ablation.csv` và `results/configs/radius_ablation.json`."
+        "`ds2_radius_quantiles.csv`, `results/labels/DS2_radius_ablation.csv` và "
+        "`results/configs/radius_ablation.json`."
     )
 
 

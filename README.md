@@ -63,7 +63,7 @@ Chạy lại các kết quả không nằm trong notebook:
 .\.venv\Scripts\python.exe scripts/ds2_dbscan_dilemma.py
 ```
 
-Lệnh đầu chạy K-means và DBSCAN trên DS1–DS3 (kết quả trong `results/`). Lệnh sau vẽ Hình 1.1 của báo cáo.
+Lệnh đầu chạy K-means và DBSCAN trên DS1–DS3 (kết quả trong `results/`). Lệnh sau vẽ Hình 1 của báo cáo.
 
 ### Đối chiếu với mã gốc của tác giả
 
@@ -100,11 +100,11 @@ Khi máy chưa đăng nhập W&B, các run được lưu cục bộ ở `wandb/o
 | [03 — Ablation bán kính](notebooks/03_radius_ablation.py) | TV1 | [Mở trên Colab](https://colab.research.google.com/github/AIVIETNAM-AIO-Heart208/19-Clustering/blob/main/notebooks/colab/03_radius_ablation.ipynb) | 2 run: [CDC chuẩn](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/p7r862k0), [Ablation trung vị](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/gat18yl7) |
 | [04 — Palmer Penguins](notebooks/04_new_dataset.py) | TV2 | [Mở trên Colab](https://colab.research.google.com/github/AIVIETNAM-AIO-Heart208/19-Clustering/blob/main/notebooks/colab/04_new_dataset.ipynb) | 3 run: [K-means](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/vsz21mm7), [CDC mặc định](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/hyckf8jt), [CDC tốt nhất](https://wandb.ai/minh2082006-hcmus/cdc-clustering/runs/f2pjvfsr) |
 
-Bảng số liệu của từng notebook nằm trong `results/tables/` (`synthetic_summary.csv`, `ds2_radius_ablation.csv`, `orl_summary.csv`, `penguins_results.csv`, và các bảng đối chứng `*_reference_cdc*.csv`).
+Bảng số liệu của từng notebook nằm trong `results/tables/` (`synthetic_summary.csv`, `ds2_radius_ablation.csv`, `ds2_radius_quantiles.csv`, `orl_summary.csv`, `penguins_results.csv`, và các bảng đối chứng `*_reference_cdc*.csv`).
 
 ## Báo cáo
 
-- **Báo cáo hoàn chỉnh (IEEE conference, 13 trang — 12,5 trang nội dung chính + 12 tài liệu tham khảo):** [Report.pdf](Report.pdf)
+- **Báo cáo hoàn chỉnh (IEEE conference, 14 trang — 13,1 trang nội dung chính + 12 tài liệu tham khảo):** [Report.pdf](Report.pdf)
 - **Mã nguồn LaTeX:** [report/main.tex](report/main.tex) ghép Chương 1–5 trong `report/sections/` và `report/references.bib`. Biên dịch lại từ thư mục `report/` bằng XeLaTeX + BibTeX:
 
 ```powershell

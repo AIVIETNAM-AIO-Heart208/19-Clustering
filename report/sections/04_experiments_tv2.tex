@@ -168,10 +168,14 @@ $\text{NMI}=0{,}022$, $\text{ARI}=0{,}003$, 2 cụm), dồn 339 trên 342 mẫu 
 độ chính xác ngoài vùng chồng lấn chỉ đạt $0{,}47$ và trong vùng chồng lấn là $0{,}34$. Trên toàn
 lưới 84 cấu hình $k\times\rho$, ARI cao nhất của bản nhóm là $0{,}034$ tại $(k=7,\,\rho=0{,}7)$
 với 4 cụm (trung vị $0{,}000$, số cụm $1$--$4$), thấp hơn nhẹ so với trần $0{,}080$ (6 cụm, phạm
-vi $1$--$8$) của mã Python tác giả. Trên 84 cấu hình, bản nhóm ra ít cụm hơn mã gốc ở 23, bằng
-ở 56 và nhiều hơn ở 5. Nhóm cho rằng khác biệt chủ yếu đến từ việc bản nhóm lấy đầy đủ thành phần
-liên thông (nguyên nhân đã kiểm chứng trên DS2), nhưng trên Penguins đây vẫn là giả thuyết vì
-nhóm chưa cô lập từng yếu tố. Ba loài chạm nhau liên tục theo từng cặp; các điểm trong vùng tiếp
+vi $1$--$8$) của mã Python tác giả. Trên 84 cấu hình, bản nhóm ra ít cụm hơn mã gốc ở 23, bằng ở 56 và nhiều hơn ở 5. Nhóm đã cô lập
+và kiểm chứng hai nguyên nhân (notebook~\texttt{04\_new\_dataset.py}): (i)~4 cặp tọa độ trùng không
+được gộp trong mã gốc là nguyên nhân chính tạo đỉnh $\text{ARI}=0{,}080$ tại $(k=9,\,\rho=0{,}7)$
+— khi chạy nguyên hàm mã gốc trên 338 vị trí đã gộp, tại $(9;\,0{,}7)$ nó cho kết quả trùng tuyệt
+đối với bản nhóm ($4$ cụm, $\text{ARI}=0{,}021$) và ARI trần trên cả 84 cấu hình tụt xuống còn
+$0{,}025$; (ii)~giữ nguyên mặt nạ đã gộp của nhóm nhưng thay thành phần liên thông bằng vòng lặp
+không mở rộng đỉnh đã gán nhãn làm ARI trần tăng nhẹ từ $0{,}034$ lên $0{,}045$ và giảm số cấu hình
+lệch cụm xuống còn ít hơn ở 13, bằng ở 63 và nhiều hơn ở 8. Ba loài chạm nhau liên tục theo từng cặp; các điểm trong vùng tiếp
 giáp vẫn có láng giềng bao quanh từ loài kế cận nên nhận DCM thấp và trở thành điểm nội bộ, khiến
 đồ thị nội bộ nối xuyên loài. Kết quả cho thấy giả định ``khe giữa các cụm đủ rộng để tạo hàng rào
 biên khép kín'' của CDC không thỏa mãn trên dữ liệu tự nhiên chồng lấn liên tục, trong khi K-means

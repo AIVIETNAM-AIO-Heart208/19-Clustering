@@ -182,39 +182,43 @@ và giữ nguyên bước hợp nhất tập rời (\emph{Union-Find}) cùng bư
 
 \begin{table}[t]
   \centering
-  \caption{So sánh CDC chuẩn và biến thể thay bán kính bằng trung vị $r_{\mathrm{med}}=0{,}8322$
-    trên DS2 (cùng 307 vị trí nội bộ, 152 vị trí biên).}
+  \caption{Ablation bán kính trên DS2 (307 nội bộ, 152 biên): CDC chuẩn ($r_i$ địa phương) và
+    các mốc bán kính hằng ($Q_{25}$--$Q_{90}$); ``Thưa'' là số mảnh của cụm thưa Lớp~4.}
   \label{tab:radius-ablation}
   \footnotesize
-  \setlength{\tabcolsep}{3pt}
-  \begin{tabular}{@{}lccccc@{}}
+  \setlength{\tabcolsep}{2.4pt}
+  \begin{tabular}{@{}lcccccc@{}}
     \toprule
-    Biến thể & Cạnh (xuyên) & Cụm & ACC & NMI & ARI \\
+    Biến thể ($r$) & Cạnh (xuyên) & Cụm & Thưa & ACC & NMI & ARI \\
     \midrule
-    Chuẩn ($r_i$) & $3098\ (3)$ & $5$ & $0{,}9564$ & $0{,}9629$ & $0{,}9520$ \\
-    Ablation ($r_{\mathrm{med}}$) & $2299\ (0)$ & $17$ & $0{,}9630$ & $0{,}9684$ & $0{,}9952$ \\
-    Chênh lệch & $-799\ (-3)$ & $+12$ & $+0{,}0065$ & $+0{,}0056$ & $+0{,}0432$ \\
+    Chuẩn ($r_i$ địa phương) & $3098\ (3)$ & $5$ & $1$ & $0{,}9564$ & $0{,}9629$ & $0{,}9520$ \\
+    \midrule
+    $Q_{25}$ ($0{,}5511$) & $1133\ (0)$ & $17$ & $12$ & $0{,}9630$ & $0{,}9684$ & $0{,}9952$ \\
+    \textbf{$Q_{50}$ ($0{,}8322$, chính)} & $2299\ (0)$ & $17$ & $12$ & $0{,}9630$ & $0{,}9684$ & $0{,}9952$ \\
+    Trung bình ($1{,}0180$) & $3103\ (5)$ & $12$ & $8$ & $0{,}9368$ & $0{,}9367$ & $0{,}9304$ \\
+    $Q_{75}$ ($1{,}3253$) & $4499\ (71)$ & $7$ & $3$ & $0{,}9477$ & $0{,}9490$ & $0{,}9317$ \\
+    $Q_{90}$ ($1{,}9268$) & $7042\ (461)$ & $4$ & $1$ & $0{,}7778$ & $0{,}8716$ & $0{,}7658$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \textbf{Kết quả và giải thích cơ chế.} Bảng~\ref{tab:radius-ablation} và
-Hình~\ref{fig:radius-ablation} cho thấy khi thay $r_i$ bằng $r_{\mathrm{med}} = 0{,}8322$, đồ thị
-nội bộ giữ nguyên $2045$ cạnh, thêm $+254$ cạnh (toàn bộ nội cụm, $0$ cạnh xuyên lớp) và mất
-$-1053$ cạnh ($1050$ cạnh nội cụm và cả $3$ cạnh xuyên lớp giữa Lớp~1 và Lớp~4). Hai hệ quả trái
-chiều xuất hiện đồng thời:
+Hình~\ref{fig:radius-ablation} cho thấy ở nhánh ablation chính ($r_{\mathrm{med}} = 0{,}8322$),
+đồ thị nội bộ giữ nguyên $2045$ cạnh, thêm $+254$ cạnh (toàn bộ nội cụm, $0$ cạnh xuyên lớp) và
+mất $-1053$ cạnh ($1050$ nội cụm và cả $3$ cạnh xuyên lớp giữa Lớp~1 và Lớp~4). Khi mở rộng quét
+qua các mốc hằng số từ $Q_{25}$ đến $Q_{90}$, hai quy luật nổi bật xuất hiện:
 \begin{itemize}
-  \item \textbf{Phá vỡ hoàn toàn cụm thưa trong khi cụm dày giữ nguyên:} 12 điểm nội bộ của Lớp~4
-        có bán kính gốc $r_i \in [1{,}980;\,4{,}320]$ (trung vị $2{,}885$, gấp $3{,}47$ lần
-        $r_{\mathrm{med}}$). Do mọi khoảng cách giữa chúng đều vượt $2r_{\mathrm{med}} = 1{,}6643$,
-        cả 12 điểm nội bộ mất sạch cạnh nội cụm và vỡ thành 12 thành phần cô lập (tổng số cụm nhảy
-        từ 5 lên 17). Ngược lại, năm cụm dày có độ dư thừa cạnh lớn nên vẫn liên thông nguyên vẹn,
-        và vùng cầu nối yếu (Lớp~5--6) đã được mặt nạ biên dọn sạch nên không phát sinh cạnh xuyên
-        cụm nào.
-  \item \textbf{Nghịch lý độ đo ARI:} ARI tăng $+0{,}0432$ (lên $0{,}9952$) dù cụm thưa bị phá nát,
-        vì cắt 3 cạnh xuyên lớp gỡ bỏ lỗi gộp $92 \times 20 = 1840$ cặp điểm giữa Lớp~1 và Lớp~4,
-        lấn át việc mất $\le 190$ cặp cùng cụm của cụm thưa 20 điểm.
+  \item \textbf{Không có bán kính hằng nào giữ được cụm thưa mà không gộp cụm dày:} 12 điểm nội
+        bộ của Lớp~4 có $r_i \in [1{,}980;\,4{,}320]$ (trung vị $2{,}885$, gấp $3{,}47$ lần
+        $r_{\mathrm{med}}$). Tại $Q_{25}$ và $Q_{50}$, mọi khoảng cách nội cụm thưa đều vượt
+        $2r_{\mathrm{const}}$ nên cụm thưa vỡ thành 12 thành phần cô lập (17 cụm). Tăng lên mức
+        trung bình ($1{,}0180$) đã phát sinh 5 cạnh nối nhầm vòng--đảo (Lớp~2--3) trong khi cụm
+        thưa vẫn vỡ thành 8 mảnh; chỉ tới $Q_{90}$ ($1{,}9268$) cụm thưa mới liền 1 khối thì 461
+        cạnh xuyên lớp đã gộp cả vòng--đảo lẫn cặp nối yếu Lớp~5--6 (4 cụm, ARI tụt còn $0{,}7658$).
+  \item \textbf{Nghịch lý độ đo ARI tại $Q_{25}$--$Q_{50}$:} ARI tăng $+0{,}0432$ (lên $0{,}9952$)
+        dù cụm thưa bị phá nát, vì cắt 3 cạnh xuyên lớp gỡ bỏ lỗi gộp $92 \times 20 = 1840$ cặp điểm
+        giữa Lớp~1 và Lớp~4, lấn át việc mất $\le 190$ cặp cùng cụm của cụm thưa 20 điểm.
 \end{itemize}
-Thí nghiệm khẳng định bán kính địa phương $r_i$ là cơ chế thiết yếu để bảo toàn tính liên thông của
-cụm thưa khi mật độ biến thiên mạnh, đồng thời phơi bày mặt trái hai lưỡi của chính cơ chế này: bán
+Thí nghiệm khẳng định bán kính địa phương $r_i$ là cơ chế thiết yếu để thoát khỏi thế khó bán kính
+toàn cục khi mật độ biến thiên mạnh, đồng thời phơi bày mặt trái hai lưỡi của chính cơ chế này: bán
 kính lớn ở cụm thưa dễ vượt qua khe tách nếu hàng rào biên phía đối diện lấy mẫu thưa.
